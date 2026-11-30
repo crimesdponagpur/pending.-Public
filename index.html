@@ -3,7 +3,7 @@
 <head>
 <base target="_top">
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-eval' 'sha256-7Bx0WOwOt5VBGZ7aZqvuyrFhjUJ3Xdo6g9O8U7yph5I=' 'sha256-guak0JnnnqSS/2TBwT+7k8K72YQkU9KL5Kgq3FAiYBc='; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' data: https://fonts.gstatic.com; img-src 'self' data: blob:; connect-src 'self' blob: data: https://script.google.com https://script.googleusercontent.com https://crimesdponagpur.github.io; worker-src 'self' blob:; frame-src 'none'; object-src 'none'; base-uri 'self'; form-action 'self'; manifest-src 'self'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-eval' 'sha256-7Bx0WOwOt5VBGZ7aZqvuyrFhjUJ3Xdo6g9O8U7yph5I=' 'sha256-H6TdMQcZsdUOClCmx3HdaNCslxvgfXtk69JZXwQgBPs='; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' data: https://fonts.gstatic.com; img-src 'self' data: blob:; connect-src 'self' blob: data: https://script.google.com https://script.googleusercontent.com https://crimesdponagpur.github.io; worker-src 'self' blob:; frame-src 'none'; object-src 'none'; base-uri 'self'; form-action 'self'; manifest-src 'self'">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#0a1a3f">
 <title>MCR • Monthly Crime Review</title>
@@ -2240,7 +2240,7 @@ function group(r) {
 }
 var LASTLOG = {};
 function prep() {
-  HEADMAP = {}; (D.heads || []).forEach(function (h) { HEADMAP[h.h] = h; });
+  headsFix(); HEADMAP = {}; (D.heads || []).forEach(function (h) { HEADMAP[h.h] = h; });
   BH = bhagPrep();
   var LEGACY = { 'निकाली': 'निपटारा', 'निकाल दुरुस्ती': 'निपटारा दुरुस्ती' };
   D.log.forEach(function (l) { if (LEGACY[l[4]]) l[4] = LEGACY[l[4]]; });
@@ -3129,6 +3129,12 @@ function iosFor(ps) {
   ((D.ios || {})[ps] || []).forEach(function (x) { if (x.on !== 0 && !m[x.n]) { m[x.n] = 1; out.push(x.n); } });
   uniq(ROWS.filter(function (r) { return r.ps === ps && !r.del && r.status !== 'CLOSED'; }), 'io').forEach(function (n) { if (!m[n]) { m[n] = 1; out.push(n); } });
   return out;
+}
+/* BNS 110 / IPC 308 (सदोष मनुष्यवधाचा प्रयत्न): PL head यादीत नसेल तर जोडतो (सर्व्हर बदल नको); गट = ATTEMPT TO MURDER सारखा */
+function headsFix() {
+  var N = 'ATTEMPT TO COMMIT CULPABLE HOMICIDE'; D.heads = D.heads || [];
+  if (!D.heads.some(function (h) { return h.h === N; })) { var lk = D.heads.filter(function (h) { return h.h === 'ATTEMPT TO MURDER'; })[0]; D.heads.push({ h: N, t: 'IPC-BNS', g: lk ? lk.g : '15', a: ['ATTEMPT TO CULPABLE HOMICIDE'] }); }
+  D.hsec = D.hsec || {}; if (!D.hsec[N]) D.hsec[N] = ['308', '110'];
 }
 function headsFor(type) { return (D.heads || []).filter(function (h) { return h.t === type; }).map(function (h) { return h.h; }); }
 function canonHead(v) {
@@ -4366,7 +4372,7 @@ function firParse(text) {
   return r;
 }
 var HEAD_BY_SEC = { 303: 'THEFT', 305: 'THEFT', 306: 'THEFT', 331: 'HBT', 318: 'CHEATING', 316: 'CBT', 115: 'HURT', 118: 'HURT', 117: 'GRIEVOUS HURT', 64: 'RAPE', 65: 'RAPE', 74: 'MOLESTATION', 75: 'MOLESTATION', 137: 'KIDNAPPING',
-  281: 'ACCIDENT', 106: 'ACCIDENT', 309: 'ROBBERY', 310: 'DACOITY', 103: 'MURDER', 109: 'ATTEMPT TO MURDER', 85: 'CRUELTY TO MARRIED WOMAN', 324: 'MISCHIEF', 191: 'RIOT', 285: 'DANGER OBSTRUCTION', 296: 'OBSCENE ACT', 223: 'DISOBEDIENCE' };
+  281: 'ACCIDENT', 106: 'ACCIDENT', 309: 'ROBBERY', 310: 'DACOITY', 103: 'MURDER', 109: 'ATTEMPT TO MURDER', 110: 'ATTEMPT TO COMMIT CULPABLE HOMICIDE', 85: 'CRUELTY TO MARRIED WOMAN', 324: 'MISCHIEF', 191: 'RIOT', 285: 'DANGER OBSTRUCTION', 296: 'OBSCENE ACT', 223: 'DISOBEDIENCE' };
 var HEAD_BY_ACT = { J: 'GAMBLING', M: 'MV ACT', E: 'ELECTRICITY', A: 'ARMS ACT', N: 'NDPS', D: 'PROHIBITION' };
 function headGuess(r) {
   if (r.type === 'दारूबंदी') return canonHead('PROHIBITION') || 'PROHIBITION';
@@ -5726,6 +5732,8 @@ var NTC = (function () {
     AW = maps.aw.concat(AW_X).map(function (w) { return [cz(w[0]), w[1]]; }).sort(function (a, b) { return b[0].length - a[0].length; });
     AWL = AW_L.slice().sort(function (a, b) { return b[0].length - a[0].length; });
     maps.kh.forEach(function (r) { KH[r[0] + '|' + r[1] + '|' + r[2]] = { head: r[3], sh1: r[4] || '', ord: r[5] }; });
+    /* खुनाचा प्रयत्न A.7 (BNS 109 / IPC 307) व सदोष मनुष्यवधाचा प्रयत्न A.8 (BNS 110 / IPC 308): नकाशात नव्हते */
+    [['BNS', '109', 'A.7 Attempt to Commit Murder', 7], ['IPC', '307', 'A.7 Attempt to Commit Murder', 7], ['BNS', '110', 'A.8 Attempt to commit Culpable Homicide', 8], ['IPC', '308', 'A.8 Attempt to commit Culpable Homicide', 8]].forEach(function (r) { var k = 'IPC|' + r[0] + '|' + r[1]; if (!KH[k]) KH[k] = { head: r[2], sh1: '', ord: r[3] }; });
   }
   /* head + उपशीर्षांवरून Noting ची ओळ */
   /* एक गुन्हा दोन वर्गीकरणांत येऊ शकतो (उदा. चोरी: मालमत्तेनुसार व पद्धतीनुसार), म्हणून सर्व जुळणाऱ्या ओळी */
@@ -7655,7 +7663,7 @@ function hcKeys(k) {
 }
 if (typeof healthChecks === 'function') healthChecks = (function (orig) {
   return function () {
-    HEADMAP = {}; (D.heads || []).forEach(function (h) { HEADMAP[h.h] = h; });
+    headsFix(); HEADMAP = {}; (D.heads || []).forEach(function (h) { HEADMAP[h.h] = h; });
     var C = orig.apply(this, arguments).filter(function (c) { return c[0] !== 'ipc'; });
     var R = scopeRows().filter(function (o) { return !o.del && !o.ad; }), P = R.filter(function (o) { return o.status !== 'CLOSED'; });
     /* कलम → Head मोजणी (सर्व पो.स्टे.चे गुन्हे, म्हणजे जास्त पुरावा) */
