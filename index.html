@@ -3,7 +3,7 @@
 <head>
 <base target="_top">
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-eval' 'sha256-7Bx0WOwOt5VBGZ7aZqvuyrFhjUJ3Xdo6g9O8U7yph5I=' 'sha256-vUQ6CNiJtbpd7Iv9eDinoiYB62RHOd/J9edXqK80gbk='; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' data: https://fonts.gstatic.com; img-src 'self' data: blob:; connect-src 'self' blob: data: https://script.google.com https://script.googleusercontent.com https://crimesdponagpur.github.io; worker-src 'self' blob:; frame-src 'none'; object-src 'none'; base-uri 'self'; form-action 'self'; manifest-src 'self'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-eval' 'sha256-7Bx0WOwOt5VBGZ7aZqvuyrFhjUJ3Xdo6g9O8U7yph5I=' 'sha256-qy23Yfc2G4PeGmMBWiAfKQ8Hp+s/XhnMvzdHMbZHz98='; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' data: https://fonts.gstatic.com; img-src 'self' data: blob:; connect-src 'self' blob: data: https://script.google.com https://script.googleusercontent.com https://crimesdponagpur.github.io; worker-src 'self' blob:; frame-src 'none'; object-src 'none'; base-uri 'self'; form-action 'self'; manifest-src 'self'">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#0a1a3f">
 <title>MCR • Monthly Crime Review</title>
@@ -6314,7 +6314,7 @@ function ntHeadDlg(it, cb) {
     var r = st.head ? NTC.row(reg, st.head, st.sh1, st.sh2, st.sh3) : 0, lab = r ? (NT_MAPS.lab[reg][r] || []) : null;
     var s = '<h3>' + esc(psName(it.ps)) + ' अप.क्र. ' + it.cr + '/' + it.year + '</h3><p class="nt-sec">' + esc(it.sec) + '</p>' +
       (it.sug ? '<p class="nt-mut">कलमावरून सुचवलेला: <b>' + esc(it.sug.head) + '</b></p>' : '') +
-      (cb ? '<label class="nt-l">नवीन कलमानुसार प्रकार</label><div class="seg" id="hReg">' + ['IPC', 'SLL'].map(function (g) { return '<button data-g="' + g + '" class="' + (reg === g ? 'on' : '') + '">' + (g === 'IPC' ? 'IPC-BNS' : 'SLL') + '</button>'; }).join('') + '</div>' : '') +
+      ((cb || it.ok) ? '<label class="nt-l">' + (cb ? 'नवीन कलमानुसार प्रकार' : 'प्रकार (IPC-BNS / SLL: दारूबंदी, जुगार, NDPS इ. = SLL)') + '</label><div class="seg" id="hReg">' + ['IPC', 'SLL'].map(function (g) { return '<button data-g="' + g + '" class="' + (reg === g ? 'on' : '') + '">' + (g === 'IPC' ? 'IPC-BNS' : 'SLL') + '</button>'; }).join('') + '</div>' : '') +
       '<label class="nt-l">MCR मुख्य head</label>' + sel('hH', ntHeads(reg), st.head, 'head निवडा');
     ['SH1', 'SH2', 'SH3'].forEach(function (k) { var o = st.head ? ntSubs(reg, st.head, k) : []; if (o.length) s += '<label class="nt-l">उपशीर्ष ' + k.slice(2) + '</label>' + sel('h' + k, o, st[k.toLowerCase()], 'निवडा'); });
     if (reg === 'IPC') s += '<label class="nt-l">कायदा</label><div class="seg" id="hAct">' + ['BNS', 'IPC'].map(function (a) { return '<button data-a="' + a + '" class="' + (st.act === a ? 'on' : '') + '">' + a + '</button>'; }).join('') + '</div>';
@@ -6343,6 +6343,15 @@ function ntHeadDlg(it, cb) {
         }
         o.nc = Object.assign({}, it.nc || {}, { det: st.det });
         close();
+        if (it.ok && st.reg !== it.reg) { /* मंजूर गुन्ह्याचा वर्ग बदलला (उदा. PS ने head दारूबंदी केल्यावर): कीव हलवून नवीन head / ओळीवर मंजूर */
+          var nk2 = ntKey(st.reg, it.ps, it.year, it.cr), row2 = NTC.row(st.reg, st.head, st.sh1, st.sh2, st.sh3) || 0, ncx = it.nc || {};
+          if (!row2) return toast('या head/उपशीर्षासाठी MCR ओळ ठरत नाही; उपशीर्ष निवडा', true);
+          var cs2 = { key: nk2, ps: it.ps, reg: st.reg, year: +it.year, cr: +it.cr, sec: it.sec, date: it.date, act: st.reg === 'IPC' ? (st.act || ntAct0(st.reg, it.date)) : 'SLL', det: st.det === 'Y' ? 'Y' : '', detDate: ncx.detDate || '', acus: ncx.acus || '', head: st.head, sh1: st.sh1 || '', sh2: st.sh2 || '', sh3: st.sh3 || '', row: row2, ok: true };
+          rpc('ntAct', [sGet('pl_tok'), 'ncmove', { from: it.key, to: nk2, ym: NT.ym, reg: st.reg, row: row2 }]).then(function () { return rpc('ntAct', [sGet('pl_tok'), 'case', { list: [cs2] }]); }).then(function () {
+            toast('गुन्हा ' + (it.reg === 'IPC' ? 'IPC-BNS' : 'SLL') + ' → ' + (st.reg === 'IPC' ? 'IPC-BNS' : 'SLL') + ' मध्ये हलवला: ' + st.head); snd('ok'); NT.d = null; ntGInv(); NT.list = null; ntLoad(NT.ym, function () { render(); });
+          }, function (e) { toast('बदल जतन झाला नाही: ' + (e.message || e), true); });
+          return;
+        }
         if (NT.qa && NT.qa[it.key]) { NT.qa[it.key].det = st.det === 'Y'; return ntApprSave([o], 'head मंजूर केला', after); }
         ntSaveCases([ntCaseOut(o, true)], 'head मंजूर केला', undefined, after);
       }
