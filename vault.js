@@ -6,7 +6,7 @@
  */
 (function () {
   var DBN = 'pl_vault', ST = 'kv', KEYN = '__k', MEM = {}, KEY = null, DB = null, OK = false, Q = {}, T = {};
-  var SENS = ['pl_tok', 'pl_data', 'pl_ntg1', 'pl_rec1', 'pl_undo', 'pl_q', 'pl_pv'];
+  var SENS = ['pl_tok', 'pl_data', 'pl_ntg1', 'pl_rec1', 'pl_undo', 'pl_q', 'pl_pv', 'pl_ntpk'];
   /* pl_q = नेट नसताना केलेल्या, अजून सर्व्हरवर न गेलेल्या नोंदी; pl_pv = ऑफलाइन lock उघडण्यासाठी पासवर्ड पडताळणी (hash). हे लॉगआउटला पुसले जात नाहीत (नोंदी हरवू नयेत). */
   var KEEP = ['pl_q', 'pl_pv'];
   function req(r) { return new Promise(function (res, rej) { r.onsuccess = function () { res(r.result); }; r.onerror = function () { rej(r.error); }; }); }
