@@ -3,7 +3,7 @@
 <head>
 <base target="_top">
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-eval' 'sha256-7Bx0WOwOt5VBGZ7aZqvuyrFhjUJ3Xdo6g9O8U7yph5I=' 'sha256-HKrbT1dSCbm4SLsMFTmQ28PVozus8quLVzLnoPkod8Q='; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' data: https://fonts.gstatic.com; img-src 'self' data: blob:; connect-src 'self' blob: data: https://script.google.com https://script.googleusercontent.com https://crimesdponagpur.github.io; worker-src 'self' blob:; frame-src 'none'; object-src 'none'; base-uri 'self'; form-action 'self'; manifest-src 'self'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-eval' 'sha256-7Bx0WOwOt5VBGZ7aZqvuyrFhjUJ3Xdo6g9O8U7yph5I=' 'sha256-11f3UQJL8UQkXLVirup5DPAID5i7HTgBDLmy/e1BvSg='; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' data: https://fonts.gstatic.com; img-src 'self' data: blob:; connect-src 'self' blob: data: https://script.google.com https://script.googleusercontent.com https://crimesdponagpur.github.io; worker-src 'self' blob:; frame-src 'none'; object-src 'none'; base-uri 'self'; form-action 'self'; manifest-src 'self'">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#0a1a3f">
 <title>MCR • Monthly Crime Review</title>
@@ -11259,12 +11259,14 @@ function fuView() {
 }
 /* Noting माहिती बाकी: नोव्हेंबर 2026 पासून दाखल झालेले, ज्यांना Noting विभाग आहे पण माहिती नाही किंवा head बदलल्याने माहिती दुसऱ्या विभागाची उरली आहे (मर्गही) */
 function ntNoInfo(from, to, ps) {
+  return []; /* v10.30: Noting माहिती भरणे बंद — 'बाकी' यादी नाही */
   from = from && from > NT_FROM ? from : NT_FROM; to = to || '9999-12-31';
   return ROWS.filter(function (o) { if (o.del || (ps && o.ps !== ps)) return false; var d = String(o.date).slice(0, 10); if (d < from || d > to) return false; var sec = ndSec(ndCtxOf(o)); if (!sec || sec.id === 'ac' || (sec.quiet && sec.quiet(ndCtxOf(o)))) return false; /* अपघात: प्रकार कलमावरून, Noting भरणे आवश्यक नाही */ var v = ndOf(o); return !v || v.s !== sec.id; })
     .sort(function (a, b) { return String(a.date).localeCompare(String(b.date)); });
 }
 /* महिना बंद करण्याआधी: Noting माहिती न भरलेले गुन्हे, पो.स्टे.चा पाठपुरावा बाकी */
 function fuBlockers(ym) {
+  return []; /* v10.30 */
   var out = [], to = ntEndOf(ym), from = ym + '-01';
   var miss = ntNoInfo(from, to);
   if (miss.length) out.push(miss.length + ' गुन्ह्यांची Noting माहिती भरलेली नाही' + NT_PS.map(function (p) { var n = miss.filter(function (o) { return o.ps === p; }).length; return n ? ' • ' + psName(p) + ' ' + n : ''; }).join(''));
