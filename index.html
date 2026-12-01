@@ -3,7 +3,7 @@
 <head>
 <base target="_top">
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-eval' 'sha256-7Bx0WOwOt5VBGZ7aZqvuyrFhjUJ3Xdo6g9O8U7yph5I=' 'sha256-91/hkMC3WIWZ4r0J/5WPPb7ip3o9idgeb9TNut4BLNU='; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' data: https://fonts.gstatic.com; img-src 'self' data: blob:; connect-src 'self' blob: data: https://script.google.com https://script.googleusercontent.com https://crimesdponagpur.github.io; worker-src 'self' blob:; frame-src 'none'; object-src 'none'; base-uri 'self'; form-action 'self'; manifest-src 'self'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-eval' 'sha256-7Bx0WOwOt5VBGZ7aZqvuyrFhjUJ3Xdo6g9O8U7yph5I=' 'sha256-k800bZ5ibYq9ytWB/IFcITI3JCW9vvTVGaoIiOeC+n0='; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' data: https://fonts.gstatic.com; img-src 'self' data: blob:; connect-src 'self' blob: data: https://script.google.com https://script.googleusercontent.com https://crimesdponagpur.github.io; worker-src 'self' blob:; frame-src 'none'; object-src 'none'; base-uri 'self'; form-action 'self'; manifest-src 'self'">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#0a1a3f">
 <title>MCR • Monthly Crime Review</title>
@@ -10145,6 +10145,7 @@ function klDlg(o, old) {
   var close = modal('<h3>' + ic('edit') + ' कलम वाढ / घट</h3><p class="muted">' + esc(psName(o.ps)) + ' ' + esc(crTxt(o)) + ' • दाखल ' + fmtD(o.date) + '</p>' +
     '<div class="note">सध्याचे कलम: <b>' + esc(o.kalam) + '</b><br>MCR मध्ये सध्या: ' + esc(oldTxt) + '</div>' +
     '<div class="form"><label class="full"><span class="req">नवीन कलम (पूर्ण, सर्व कलमे)</span><input name="nsec" value="' + esc(o.kalam) + '"></label>' +
+    '<label class="full"><span>PL head (नव्या कलमावरून सुचवलेला; बदलता येतो)</span><select name="plh">' + ['<option value="">' + esc(o.head || '—') + ' (बदलत नाही)</option>'].concat((D.heads || []).filter(function (h) { return h.t !== 'AD'; }).map(function (h) { return h.h; }).sort().map(function (h) { return '<option value="' + esc(h) + '">' + esc(h) + '</option>'; })).join('') + '</select></label>' +
     '<label><span class="req">प्रकार</span><select name="kind">' + KL_KIND.map(function (k) { return '<option>' + k + '</option>'; }).join('') + '</select></label>' +
     dateField('kdate', '<span class="req">कलम बदलाची तारीख</span>', T, { max: T }) +
     '<label class="full"><span class="req">कारण</span><select name="why"><option value="">निवडा</option>' + KL_WHY.map(function (k) { return '<option>' + k + '</option>'; }).join('') + '</select></label>' +
@@ -10156,10 +10157,12 @@ function klDlg(o, old) {
       var s = klSuggest(q('nsec').value, old.reg, o.date);
       sug.innerHTML = s ? 'नवीन कलमावरून सुचवलेला head: <b>' + esc(klHd(s.reg, s.head, s.sh1)) + '</b>' + (s.reg !== old.reg ? ' <span class="chip st-IO">वर्ग बदलतो</span>' : '') : 'नवीन कलमावरून head ओळखला नाही; ' + (can('admin') ? 'पुढे head निवडा.' : 'SDPO head ठरवतील.');
     }
-    q('nsec').addEventListener('input', upd); upd();
+    var plTouched = false; q('plh').addEventListener('change', function () { plTouched = true; });
+    function plSug() { if (plTouched) return; try { var hs = headSuggest(o.type, q('nsec').value, true); q('plh').value = hs && hs.head && HEADMAP[hs.head] && hs.head !== o.head ? hs.head : ''; } catch (e) {} }
+    q('nsec').addEventListener('input', function () { upd(); plSug(); }); upd(); plSug();
     q('why').addEventListener('change', function () { ov.querySelector('[data-wr]').style.display = q('why').value === 'इतर' ? '' : 'none'; });
     ov.querySelector('#klGo').onclick = function () {
-      var f = { nsec: q('nsec').value.trim().replace(/\s+/g, ' '), kind: q('kind').value, kdate: q('kdate').value, why: q('why').value === 'इतर' ? (q('wtxt').value.trim() || 'इतर') : q('why').value }, E = $('klE');
+      var f = { nsec: q('nsec').value.trim().replace(/\s+/g, ' '), plhead: q('plh').value, kind: q('kind').value, kdate: q('kdate').value, why: q('why').value === 'इतर' ? (q('wtxt').value.trim() || 'इतर') : q('why').value }, E = $('klE');
       if (!f.nsec) return E.textContent = 'नवीन कलम भरा';
       if (f.nsec === String(o.kalam).trim()) return E.textContent = 'नवीन कलम जुन्यासारखेच आहे';
       if (!f.kdate) return E.textContent = 'कलम बदलाची तारीख भरा';
@@ -10185,8 +10188,8 @@ function klSave(o, old, f, nw) {
   var c = {}; ['ps', 'type', 'year', 'crno', 'date', 'place', 'io', 'acc', 'head', 'sub', 'reason', 'remark', 'ipc', 'bns', 'bhag'].forEach(function (k) { c[k] = o[k] == null ? '' : o[k]; });
   c.kalam = f.nsec;
   try { /* कलम बदलल्यावर PL head (व IPC / BNS कलमे) नव्या कलमावरून आपोआप; उप-शीर्ष पुन्हा निवडावे लागते */
-    var hs = headSuggest(c.type, f.nsec, true);
-    if (hs && hs.head && HEADMAP[hs.head] && hs.head !== c.head) { c.head = hs.head; c.sub = ''; if (hs.type) c.type = hs.type; var ib = ipcBnsSuggest(hs.head, f.nsec); if (ib) { c.ipc = ib.ipc || c.ipc; c.bns = ib.bns || c.bns; } toast('PL head बदलला: ' + hs.head + (subsFor(hs.head).length ? ' (उप-शीर्ष पुन्हा निवडा)' : '')); }
+    var hs = headSuggest(c.type, f.nsec, true), hn = f.plhead || (hs && hs.head && HEADMAP[hs.head] ? hs.head : ''); /* लेखकाने निवडलेला, नाहीतर सुचवलेला */
+    if (hn && HEADMAP[hn] && hn !== c.head) { c.head = hn; c.sub = ''; if (HEADMAP[hn].t && HEADMAP[hn].t !== 'AD') c.type = HEADMAP[hn].t; var ib = ipcBnsSuggest(hn, f.nsec); if (ib) { c.ipc = ib.ipc || c.ipc; c.bns = ib.bns || c.bns; } toast('PL head बदलला: ' + hn + (subsFor(hn).length ? ' (उप-शीर्ष पुन्हा निवडा)' : '')); }
   } catch (e) {}
   if (nw && nw.reg !== ntReg(o)) c.type = nw.reg === 'IPC' ? 'IPC-BNS' : (String(nw.head).split(' ')[0] === '28' ? 'दारूबंदी' : 'SLL');
   call('act', [KEY, 'save', { id: o.id, updated: o.updated, c: c }], function (res) { applyRes(res); go(); });
