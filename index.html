@@ -3,7 +3,7 @@
 <head>
 <base target="_top">
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-eval' 'sha256-7Bx0WOwOt5VBGZ7aZqvuyrFhjUJ3Xdo6g9O8U7yph5I=' 'sha256-n0WmU1p/Ih/CQwcyCbuNrcMOIT/vyM/OZDRuJluP/no='; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' data: https://fonts.gstatic.com; img-src 'self' data: blob:; connect-src 'self' blob: data: https://script.google.com https://script.googleusercontent.com https://crimesdponagpur.github.io; worker-src 'self' blob:; frame-src 'none'; object-src 'none'; base-uri 'self'; form-action 'self'; manifest-src 'self'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-eval' 'sha256-7Bx0WOwOt5VBGZ7aZqvuyrFhjUJ3Xdo6g9O8U7yph5I=' 'sha256-sMIJZqclnTUrQ6Z7u4AuNNLgVoS/lQgtv7/Ft4/q63c='; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' data: https://fonts.gstatic.com; img-src 'self' data: blob:; connect-src 'self' blob: data: https://script.google.com https://script.googleusercontent.com https://crimesdponagpur.github.io; worker-src 'self' blob:; frame-src 'none'; object-src 'none'; base-uri 'self'; form-action 'self'; manifest-src 'self'">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#0a1a3f">
 <title>MCR • Monthly Crime Review</title>
@@ -1974,7 +1974,7 @@ function rpc(fn, args) {
       return;
     }
     if (!PL.api) { rej(new Error('config.js मध्ये Apps Script ची /exec लिंक टाका')); return; }
-    var RD = { getData: 1, ntGet: 1, brand: 1, ntFile: 1 }, rdq = fn === 'ntAct' && args && args[1] === 'qlist', tries = (RD[fn] || rdq) ? 3 : 1, lost = false; /* v10.29: वाचन-कॉल 40 सेकंदात उत्तर न आल्यास तोडून पुन्हा प्रयत्न (अनंत 'माहिती आणत आहे…' टळते) */
+    var RD = { getData: 1, ntGet: 1, brand: 1, ntFile: 1 }, rdq = fn === 'ntAct' && args && args[1] === 'qlist', tries = (RD[fn] || rdq) ? 3 : 1, lost = false; /* v10.29: वाचन-कॉल 40 सेकंदात उत्तर न आल्यास तोडून पुन्हा प्रयत्न */
     (function go(n) {
       var ac = (RD[fn] || rdq) && typeof AbortController === 'function' ? new AbortController() : null, at = ac && setTimeout(function () { ac.abort(); }, 40000);
       fetch(PL.api, { method: 'POST', body: JSON.stringify({ fn: fn, args: args }), headers: { 'Content-Type': 'text/plain;charset=utf-8' }, redirect: 'follow', signal: ac ? ac.signal : undefined })
@@ -6514,7 +6514,7 @@ function ntOldDlg() {
 (function () {
   NAV.splice(1, 0, ['pl', 'list', 'प्रलंबित (PL) डॅशबोर्ड'], ['plq', 'filecheck', 'मंजुरी बाकी / भरायचे बाकी'], ['npv', 'check', 'निपटारा एकत्र भरा'], ['res', 'gavel', 'निकाल']);
   var hi = -1; NAV.forEach(function (n, i) { if (n[0] === 'health') hi = i; });
-  NAV.splice(hi + 1, 0, ['nt', 'book', 'दाखल गुन्हे'], ['nta', 'filecheck', 'MCR head मंजुरी'], ['nte', 'cop', 'पो.स्टे. नोंदी']);
+  NAV.splice(hi + 1, 0, ['nt', 'book', 'Noting व MCR'], ['nta', 'filecheck', 'MCR head मंजुरी'], ['nte', 'cop', 'पो.स्टे. नोंदी'], ['ntm', 'filecheck', 'MCR रजिस्टर'], ['ntr', 'activity', 'ताळमेळ (PL • MCR)']);
   TITLES.home = 'मुख्य पान'; TITLES.pl = 'प्रलंबित (PL) डॅशबोर्ड'; TITLES.plq = 'मंजुरी बाकी'; TITLES.npv = 'निपटारा एकत्र भरा (पडताळणी)'; TITLES.res = 'निकाल (न्यायालय)'; TITLES.nt = 'दाखल / मंजुरी'; TITLES.nta = 'MCR head मंजुरी'; TITLES.nte = 'पो.स्टे. नोंदी'; TITLES.ntm = 'MCR रजिस्टर'; TITLES.ntr = 'ताळमेळ (PL • MCR)';
   NAV_K.pl = 'Alt+9';
   var _render = render;
@@ -8470,7 +8470,7 @@ if (typeof reports === 'function') reports = (function (_r) {
  * आता ताळमेळ टॅबमध्ये जोडायचे: त्यावरून गुन्ह्यांचे head व SH1/2/3 भरतात व PL • MCR फरक दिसतो.
  * ===================================================================== */
 /* v7.16: नावे व क्रम (ND): दाखल गुन्हे, उघड व आरोपी नोंद, MCR head मंजुरी, ताळमेळ, MCR रजिस्टर */
-var NT_GRP = [['nt', 'book', 'दाखल गुन्हे'], ['nta', 'filecheck', 'MCR मंजुरी']];
+var NT_GRP = [['nt', 'book', 'दाखल गुन्हे'], ['nta', 'filecheck', 'MCR मंजुरी'], ['ntr', 'activity', 'ताळमेळ (PL • MCR)', 1], ['ntm', 'filecheck', 'MCR रजिस्टर', 1]];
 TITLES.nt = 'दाखल गुन्हे'; TITLES.nte = 'उघड व आरोपी नोंद';
 NAV.forEach(function (n) { if (n[0] === 'nte') n[2] = 'उघड व आरोपी नोंद'; });
 function ntGrpBar() {
@@ -9094,6 +9094,7 @@ function p1ShowList(reg, ps, r, i, shown) {
   }
   /* ---------- दाखल • मंजूर फरक ---------- */
   NT_VIEWS.ntd = 1; TITLES.ntd = 'दाखल • मंजूर फरक';
+  NT_GRP.push(['ntd', 'activity', 'दाखल • मंजूर फरक', 1]);
   if (typeof ntRender === 'function') {
     var _r = ntRender;
     ntRender = function () {
@@ -10473,7 +10474,7 @@ function ntProb(it) {
       stp(!pa.length, 'उघड पण आरोपी नाही (सूचनापत्र + अटक 0): ' + pa.length + (pa.length ? ' (' + esc(byPs(pa)) + '). अपहरण वगळून' : ''), pa.length ? 'pa' : '', 'यादी') +
       stp(!pb.length, 'अनुघड पण अटक/सूचनापत्र आहे: ' + pb.length + (pb.length ? ' (' + esc(byPs(pb)) + ')' : ''), pb.length ? 'pb' : '', 'यादी') +
       (klp.length ? stp(false, 'कलम बदल (वाढ / घट) मंजुरी बाकी: ' + klp.length + ' (' + esc(byPs(klp)) + '). चालू महिन्याचा गुन्हा = फक्त नवा head; मागील महिन्याचा = वर्षाच्या (पावेतो) आकड्यात जुना −1, नवा +1', 'kl', 'head ठरवा') : '') +
-      stp(false, 'MCR तयार करण्यासाठी: अहवाल → MCR Register मधून नवीन गुन्हे व निपटारे कॉपी करा', 'rg', 'MCR Register') + '</div>';
+      stp(false, 'ताळमेळ (PL • MCR) फरक तपासा', 'ntr', 'उघडा') + stp(false, 'सारांश तपासून संपूर्ण MCR Excel / PDF व महिना बंद', 'ntm', 'MCR रजिस्टर') + '</div>';
     h += '<div class="nt-bar"><div class="seg" id="ntPs">' + [''].concat(NT_PS).map(function (p) { return '<button data-p="' + p + '" class="' + (NT.ps === p ? 'on' : '') + '">' + (p ? esc(psName(p)) : 'सर्व') + '</button>'; }).join('') + '</div>' +
       '<div class="seg" id="ntSf">' + [['', 'सर्व'], ['pend', 'बाकी ' + base.filter(function (i) { return !i.ok; }).length], ['ok', 'मंजूर ' + base.filter(function (i) { return i.ok; }).length]].map(function (x) { return '<button data-s="' + x[0] + '" class="' + (NT.sf === x[0] ? 'on' : '') + '">' + x[1] + '</button>'; }).join('') + '</div><div class="seg" id="ntDf">' + [['', 'सर्व'], ['det', 'उघड'], ['und', 'अनुघड']].map(function (x) { return '<button data-d="' + x[0] + '" class="' + (NT.df === x[0] ? 'on' : '') + '">' + x[1] + '</button>'; }).join('') + '</div></div>';
     h += '<div class="nt-bar"><select class="nt-sel" id="ntHf"><option value="">सर्व head</option>' + Object.keys(hc).sort().map(function (k) { return '<option value="' + esc(k) + '"' + (NT.hf === k ? ' selected' : '') + '>' + esc(k.length > 46 ? k.slice(0, 46) + '…' : k) + ' (' + hc[k] + ')</option>'; }).join('') + '</select>' +
@@ -10529,7 +10530,7 @@ function ntProb(it) {
     if ($('ntSelAll')) $('ntSelAll').onchange = function () { var on = this.checked; green.forEach(function (it) { if (on) NT.sel[it.key] = 1; else delete NT.sel[it.key]; }); ntAppr(); };
     if ($('ntSelGo')) $('ntSelGo').onclick = function () { var n = sel.length; sel.forEach(function (it) { delete NT.sel[it.key]; }); ntApprSave(sel, n + ' गुन्हे मंजूर केले'); };
     if ($('ntAllG')) $('ntAllG').onclick = function () { ntApprSave(auto, auto.length + ' गुन्हे मंजूर केले'); };
-    qa($('main'), '[data-go]').forEach(function (b) { b.onclick = function () { var g = b.dataset.go; if (g === 'pa' || g === 'pb') { NT.df = g; NT.sf = 'ok'; ntAppr(); } else if (g === 'kl') klList(); else if (g === 'rg') { RP.top = 'rg'; navTo('reports'); } else navTo(g); }; });
+    qa($('main'), '[data-go]').forEach(function (b) { b.onclick = function () { var g = b.dataset.go; if (g === 'pa' || g === 'pb') { NT.df = g; NT.sf = 'ok'; ntAppr(); } else if (g === 'kl') klList(); else navTo(g); }; });
     if (typeof ntGrpBar === 'function') ntGrpBar();
   };
 })();
@@ -11053,8 +11054,7 @@ function ndPrDaru(v) { var o = []; ndJp(v).forEach(function (r) { var t = r[0] =
 function ndPrMain(v) { var b = '', bv = -1; ndPrDaru(v).forEach(function (t) { var x = ndJpSum(v, t === 'विदेशी दारू' ? ['विदेशी दारू', 'बिअर'] : [t], 2); if (x > bv) { bv = x; b = t; } }); return b; }
 /* v10.13: ctx.force = सर्व्हरने मागितलेला विभाग (ॲपला ओळखता आला नसेल तरी तो उघडतो, म्हणजे यूजर माहिती भरून जतन करू शकतो) */
 var NDFORCE = '';
-function ndSec(ctx) { return null; /* Noting फॉर्म बंद (v10.28): गुन्हा भरताना Noting माहिती विचारली जात नाही */
-  if (ctx && ctx.force) { for (var j = 0; j < NDF.length; j++) if (NDF[j].id === ctx.force) return NDF[j]; } for (var i = 0; i < NDF.length; i++) if (NDF[i].when(ctx)) return NDF[i]; return null; }
+function ndSec(ctx) { if (ctx && ctx.force) { for (var j = 0; j < NDF.length; j++) if (NDF[j].id === ctx.force) return NDF[j]; } for (var i = 0; i < NDF.length; i++) if (NDF[i].when(ctx)) return NDF[i]; return null; }
 function ndOf(o) { if (!o || !o.nd) return null; if (o._nd && o._nd[0] === o.nd) return o._nd[1]; var v = null; try { v = JSON.parse(o.nd); } catch (e) {} o._nd = [o.nd, v]; return v; }
 function ndCtxOf(o) { var x = ndOf(o) || {}; return { mh: x.mh ? String(x.mh).split(' ')[0] : '', type: o.type || (o.ad ? 'AD' : ''), head: (typeof canonHead === 'function' && canonHead(o.head)) || String(o.head || '').toUpperCase().trim(), kalam: String(o.kalam || ''), sub: String(o.sub || ''), acc: String(o.acc || '') }; }
 function ndOpts(f, v) { var o = typeof f.o === 'function' ? f.o(v) : f.o; return o || [].concat.apply([], (f.g || []).map(function (g) { return g[1]; })); }
@@ -11117,7 +11117,6 @@ function ndMount(box, getCtx, v0, opt) {
     var ctx = getCtx(), s = ndSec(ctx);
     if (s !== sec) { sec = s; }
     applyAuto(ctx);
-    if (!sec) { box.innerHTML = ''; if (opt && opt.onChange) opt.onChange(); return; }
     if (sec && sec.quiet && sec.quiet(ctx)) { box.innerHTML = '<div class="note">' + esc(sec.ic || '') + ' <b>' + esc(sec.t) + '</b>: ' + esc(V.ak || '') + ' <small>(साधा अपघात: Noting ची वेगळी माहिती भरावी लागत नाही)</small></div>'; if (opt && opt.onChange) opt.onChange(); return; }
     var a = document.activeElement, ak = a && box.contains(a) && a.dataset ? (a.dataset.ndi ? '[data-ndi="' + a.dataset.ndi + '"]' : a.dataset.jpi ? '[data-jpk="' + a.dataset.jpk + '"][data-jpi="' + a.dataset.jpi + '"][data-jpf="' + a.dataset.jpf + '"]' : null) : null, pos = ak ? a.selectionStart : 0;
     box.innerHTML = ndCardHtml(sec, V, { oldSrv: opt && opt.oldSrv, showMiss: showMiss, empty: opt && opt.empty });
@@ -11577,7 +11576,7 @@ function ndrExcel(items, only, nosave) {
  * ===================================================================== */
 var PER_MR = { '12+': '१ वर्षावरील', '6-12': '६-१२ महिने', '3-6': '३-६ महिने', '-3': '३ महिन्याचे आत' }, PER_ORD = ['-3', '3-6', '6-12', '12+'];
 var RP = { top: 'nt', sub: 'all', hsec: 'all', iosec: 'all', ioage: ['12+', '6-12', '3-6', '-3'], allT: '', dym: '', dper: 'm', mym: '', msh: 0, wb: null, busy: 0, klBusy: 0 };
-var RP_TOP = [['nt', 'book', 'Noting'], ['pn', 'filecheck', 'प्रलंबित गुन्हे यादी'], ['rg', 'list', 'MCR Register'], ['ot', 'file', 'इतर']];
+var RP_TOP = [['nt', 'book', 'Noting'], ['pn', 'filecheck', 'प्रलंबित गुन्हे यादी'], ['rg', 'list', 'MCR Register'], ['mcr', 'chart', 'MCR'], ['ot', 'file', 'इतर']];
 var RP_SUB = [['all', 'सर्व प्रलंबित (SP ऑफिस यादी)'], ['io', 'IO निहाय PL'], ['hd', 'Head निहाय PL'], ['bh', 'जुन्या भागानुसार PL'], ['dis', 'निपटारा']];
 var RP_DONE = { 'xl:all': 1, 'pdf:all': 1, 'xl:io': 1, 'pdf:io': 1, 'xl:disp': 1, 'pdf:disp': 1, iopl: 1, rdp: 1, nik: 0 };
 
@@ -11993,8 +11992,6 @@ NDR_R.push(
   { id: 'rdp', l: 'RDP', sec: '_rdp', by: 'ps', html: function () { var r = rpRdpRange(); return '<h3 class="rh">' + esc(rdpTitle(r[0], r[1])) + '</h3>' + rdpHtml(r[0], r[1]); }, xl: function () { var r = rpRdpRange(); rdpExcel(r[0], r[1]); } }
 );
 
-/* Noting अहवाल: फक्त भाग 1 (IPC-BNS / SLL, 2 शीट) व RDP */
-NDR_R = NDR_R.filter(function (r) { return r.id === 'p1' || r.id === 'rdp'; });
 /* ---------- मुख्य पान ---------- */
 var rpOrig = typeof reports === 'function' ? reports : null;
 /* महिना व कालावधी (चालू महिना / पावेतो) एकदा निवडला की Noting, निपटारा व MCR तिन्हीत तोच */
