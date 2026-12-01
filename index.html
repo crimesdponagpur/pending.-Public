@@ -3,7 +3,7 @@
 <head>
 <base target="_top">
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-eval' 'sha256-7Bx0WOwOt5VBGZ7aZqvuyrFhjUJ3Xdo6g9O8U7yph5I=' 'sha256-NcY+anpojXIteNC0n4qlMNafK8ezCbCZFRetfOU3yxA='; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' data: https://fonts.gstatic.com; img-src 'self' data: blob:; connect-src 'self' blob: data: https://script.google.com https://script.googleusercontent.com https://crimesdponagpur.github.io; worker-src 'self' blob:; frame-src 'none'; object-src 'none'; base-uri 'self'; form-action 'self'; manifest-src 'self'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-eval' 'sha256-7Bx0WOwOt5VBGZ7aZqvuyrFhjUJ3Xdo6g9O8U7yph5I=' 'sha256-W0j6eCePspuk599XMV4Y7oAmSx6BvVXtoxcecd5sGpc='; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' data: https://fonts.gstatic.com; img-src 'self' data: blob:; connect-src 'self' blob: data: https://script.google.com https://script.googleusercontent.com https://crimesdponagpur.github.io; worker-src 'self' blob:; frame-src 'none'; object-src 'none'; base-uri 'self'; form-action 'self'; manifest-src 'self'">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#0a1a3f">
 <title>MCR • Monthly Crime Review</title>
@@ -6514,7 +6514,7 @@ function ntOldDlg() {
 (function () {
   NAV.splice(1, 0, ['pl', 'list', 'प्रलंबित (PL) डॅशबोर्ड'], ['plq', 'filecheck', 'मंजुरी बाकी / भरायचे बाकी'], ['npv', 'check', 'निपटारा एकत्र भरा'], ['res', 'gavel', 'निकाल']);
   var hi = -1; NAV.forEach(function (n, i) { if (n[0] === 'health') hi = i; });
-  NAV.splice(hi + 1, 0, ['nt', 'book', 'दाखल गुन्हे'], ['nta', 'filecheck', 'MCR head मंजुरी'], ['nte', 'cop', 'पो.स्टे. नोंदी']);
+  NAV.splice(hi + 1, 0, ['nt', 'book', 'Noting व MCR'], ['nta', 'filecheck', 'MCR head मंजुरी'], ['nte', 'cop', 'पो.स्टे. नोंदी'], ['ntm', 'filecheck', 'MCR रजिस्टर'], ['ntr', 'activity', 'ताळमेळ (PL • MCR)']);
   TITLES.home = 'मुख्य पान'; TITLES.pl = 'प्रलंबित (PL) डॅशबोर्ड'; TITLES.plq = 'मंजुरी बाकी'; TITLES.npv = 'निपटारा एकत्र भरा (पडताळणी)'; TITLES.res = 'निकाल (न्यायालय)'; TITLES.nt = 'दाखल / मंजुरी'; TITLES.nta = 'MCR head मंजुरी'; TITLES.nte = 'पो.स्टे. नोंदी'; TITLES.ntm = 'MCR रजिस्टर'; TITLES.ntr = 'ताळमेळ (PL • MCR)';
   NAV_K.pl = 'Alt+9';
   var _render = render;
@@ -6738,10 +6738,12 @@ function p1Sheet(reg, X, blocks) {
     _r.apply(this, arguments);
     var g = document.querySelector('#main .rep'); if (!g) return;
     var cards = [['ntx', 'book', '--a2', 'Noting (2 शीट)', 'IPC-BNS भाग 1 व SLL भाग 1: पो.स्टे.निहाय दाखल, उघड, आरोपी, सूचनापत्र, अटक (महिना निवडून). Excel / PDF.', [['ntx:xl', 'Excel', 'p'], ['ntx:open', 'उघडा', '']]]];
+    if (can('all')) cards.unshift(['mcrx', 'filecheck', '--t-SLL', 'MCR रजिस्टर', 'IPC-BNS व SLL रजिस्टर (SP कार्यालयाच्या MCR फाइलमध्ये पेस्ट करण्यासाठी). Excel.', [['mcrx', 'उघडा', 'p']]]);
     g.insertAdjacentHTML('afterbegin', cards.map(function (c) { return '<div class="card" style="--k:var(' + c[2] + ')"><div class="ri">' + ic(c[1], 'l') + '</div><h3>' + c[3] + '</h3><p>' + c[4] + '</p><div class="bt">' + c[5].map(function (b) { return '<button class="btn s ' + b[2] + '" data-p1r="' + b[0] + '">' + ic(b[1] === 'Excel' ? 'download' : 'chev', 's') + ' ' + b[1] + '</button>'; }).join('') + '</div></div>'; }).join(''));
     qa(g, '[data-p1r]').forEach(function (b) {
       b.onclick = function () {
         var k = b.dataset.p1r;
+        if (k === 'mcrx') return navTo('ntm');
         if (k === 'ntx:open') return navTo('nt');
         if (NT.d && NT.list) return p1Excel();
         b.disabled = true; b.textContent = 'माहिती आणत आहे…';
@@ -8452,7 +8454,7 @@ if (typeof reports === 'function') reports = (function (_r) {
  * आता ताळमेळ टॅबमध्ये जोडायचे: त्यावरून गुन्ह्यांचे head व SH1/2/3 भरतात व PL • MCR फरक दिसतो.
  * ===================================================================== */
 /* v7.16: नावे व क्रम (ND): दाखल गुन्हे, उघड व आरोपी नोंद, MCR head मंजुरी, ताळमेळ, MCR रजिस्टर */
-var NT_GRP = [['nt', 'book', 'दाखल गुन्हे'], ['nta', 'filecheck', 'MCR मंजुरी']];
+var NT_GRP = [['nt', 'book', 'दाखल गुन्हे'], ['nta', 'filecheck', 'MCR मंजुरी'], ['ntr', 'activity', 'ताळमेळ (PL • MCR)', 1], ['ntm', 'filecheck', 'MCR रजिस्टर', 1]];
 TITLES.nt = 'दाखल गुन्हे'; TITLES.nte = 'उघड व आरोपी नोंद';
 NAV.forEach(function (n) { if (n[0] === 'nte') n[2] = 'उघड व आरोपी नोंद'; });
 function ntGrpBar() {
@@ -9072,6 +9074,7 @@ function p1ShowList(reg, ps, r, i, shown) {
   }
   /* ---------- दाखल • मंजूर फरक ---------- */
   NT_VIEWS.ntd = 1; TITLES.ntd = 'दाखल • मंजूर फरक';
+  NT_GRP.push(['ntd', 'activity', 'दाखल • मंजूर फरक', 1]);
   if (typeof ntRender === 'function') {
     var _r = ntRender;
     ntRender = function () {
