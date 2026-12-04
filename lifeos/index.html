@@ -256,8 +256,13 @@ var ICON={
 
 /* ---------- data ---------- */
 var S=load(), tab='today', seg='daily', query='';
-function load(){try{var j=JSON.parse(localStorage.getItem(KEY));if(j&&j.tasks&&j.log)return j}catch(e){}return{tasks:[],log:[]}}
-function save(){try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){toast('साठवता आले नाही')}}
+function seedData(){
+  var d=new Date(),st=d.getFullYear()+'-'+('0'+(d.getMonth()+1)).slice(-2)+'-'+('0'+d.getDate()).slice(-2);
+  var L=[['Study-1','Speed drill','07:00'],['Study-2','Maths & reasoning online lecture','07:30'],['Study-3','Maths & reasoning practice test',''],['Study-4','Marathi/English',''],['Study-5','बालमानसशास्त्र','']];
+  return{tasks:L.map(function(x,i){return{id:'seed'+i,title:x[0],f:'daily',wds:[],dom:1,m:0,date:st,start:st,note:x[1],c:'study',time:x[2]}}),log:[],seeded:true,upd:0};
+}
+function load(){try{var raw=localStorage.getItem(KEY);if(!raw)return seedData();var j=JSON.parse(raw);if(j&&j.tasks&&j.log)return j}catch(e){}return{tasks:[],log:[]}}
+function save(){S.upd=Date.now();delete S.seeded;try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){toast('साठवता आले नाही')}schedulePush()}
 function uid(){return Date.now().toString(36)+Math.random().toString(36).slice(2,7)}
 
 /* ---------- dates ---------- */
@@ -558,12 +563,7 @@ function renderLog(){
     })));
   }
   if(rows.length>400)el.appendChild(h('div',{class:'note',text:'फक्त नवीन ४०० नोंदी दाखवल्या; शोधून जुन्या पहा.'}));
-  var ft=h('div',{class:'foot'},
-    h('button',{class:'btn ghost block',text:'बॅकअप घ्या (फाइल)',onclick:backup}),
-    h('button',{class:'btn ghost block',text:'बॅकअप परत आणा',onclick:function(){document.getElementById('restore').click()}}),
-    h('div',{class:'note',text:'माहिती फक्त या फोनमध्ये साठवली आहे. फोन बदलण्यापूर्वी बॅकअप घ्या.'}),
-    h('input',{type:'file',id:'restore',accept:'application/json,.json',style:'display:none',onchange:restore}));
-  el.appendChild(ft);
+  el.appendChild(backupCard());
 }
 
 function render(){
@@ -571,6 +571,108 @@ function render(){
   document.querySelectorAll('#nav button').forEach(function(b){b.classList.toggle('on',b.dataset.tab===tab)});
   renderCats();
   if(tab==='today')renderToday();else if(tab==='plan')renderPlan();else renderLog();
+}
+
+
+/* ---------- Google Sheet बॅकअप ---------- */
+var pushT=0;
+function syncCfg(){try{return JSON.parse(localStorage.getItem('lifeos.sync'))}catch(e){return null}}
+function api(c,body){
+  var b={key:c.key};for(var k in body)b[k]=body[k];
+  return fetch(c.url,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify(b),redirect:'follow'}).then(function(r){return r.json()});
+}
+function clock(ts){var d=new Date(ts);return rel(iso(d))+', '+md(((d.getHours()+11)%12)+1)+':'+md(p2(d.getMinutes()))+(d.getHours()<12?' स.':' दु./सं.')}
+function syncText(){var ts=+localStorage.getItem('lifeos.lastsync');return ts?'शेवटचा बॅकअप: '+clock(ts):'अजून बॅकअप झालेला नाही'}
+function setStatus(t){var e=document.getElementById('syncst');if(e)e.textContent=t}
+function schedulePush(){if(!syncCfg())return;clearTimeout(pushT);pushT=setTimeout(function(){push(false)},2500)}
+function buildRows(){
+  var tl=[['काम','प्रकार','केव्हा','विभाग','वेळ','टिप']];
+  S.tasks.forEach(function(t){var cn=CATS.filter(function(c){return c[0]===t.c})[0];tl.push([t.title,FREQ.filter(function(f){return f[0]===t.f})[0][1],sched(t),cn?cn[1]:'',t.time?fmtTime(t.time):'',t.note||''])});
+  var ll=[['तारीख','काम','विभाग','पूर्ण केल्याची वेळ']];
+  S.log.slice().sort(function(a,b){return a.d===b.d?b.ts-a.ts:(a.d<b.d?1:-1)}).forEach(function(e){
+    var c=e.c;if(c===undefined){var t=S.tasks.filter(function(x){return x.id===e.t})[0];c=t?t.c:''}
+    var cn=CATS.filter(function(x){return x[0]===c})[0],d=new Date(e.ts);
+    ll.push([e.d,e.n,cn?cn[1]:'',p2(d.getHours())+':'+p2(d.getMinutes())]);
+  });
+  return{tasks:tl,log:ll};
+}
+function push(manual){
+  var c=syncCfg();if(!c)return Promise.resolve();
+  clearTimeout(pushT);setStatus('बॅकअप घेत आहे…');
+  var upd=S.upd||0;
+  return api(c,{action:'push',data:JSON.stringify(S),rows:buildRows()}).then(function(r){
+    if(!r.ok)throw new Error(r.err||'x');
+    localStorage.setItem('lifeos.pushed',String(upd));localStorage.setItem('lifeos.lastsync',String(Date.now()));
+    setStatus(syncText());if(manual)toast('बॅकअप झाला ✓');
+  }).catch(function(e){
+    setStatus('बॅकअप झाला नाही. नेट आल्यावर आपोआप होईल');if(manual)toast('बॅकअप झाला नाही');
+  });
+}
+function takeRemote(j){
+  S={tasks:j.tasks,log:j.log,upd:j.upd||0};
+  try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}
+  localStorage.setItem('lifeos.pushed',String(S.upd));localStorage.setItem('lifeos.lastsync',String(Date.now()));
+  render();
+}
+function pull(){var c=syncCfg();return api(c,{action:'pull'}).then(function(r){if(!r.ok)throw new Error(r.err||'x');return r.data?JSON.parse(r.data):null})}
+function pullNow(){
+  if(!confirm('सध्याची माहिती बदलून बॅकअपमधील माहिती घ्यायची?'))return;
+  pull().then(function(j){if(!j||!j.tasks){toast('बॅकअप सापडला नाही');return}takeRemote(j);toast('बॅकअप परत आला ✓')}).catch(function(){toast('बॅकअप मिळाला नाही')});
+}
+function syncStart(){
+  var c=syncCfg();if(!c)return;
+  pull().then(function(j){
+    var empty=(!S.tasks.length&&!S.log.length)||S.seeded;
+    if(!j||!j.tasks){push(false);return}
+    if(empty&&(j.tasks.length||j.log.length)){takeRemote(j);toast('बॅकअपमधून कामे परत आली ✓');return}
+    if((j.upd||0)>(S.upd||0)+1000){if(confirm('बॅकअपमध्ये नवीन माहिती आहे. ती घ्यायची?')){takeRemote(j);return}}
+    if((S.upd||0)>(+localStorage.getItem('lifeos.pushed')||0))push(false);
+  }).catch(function(){});
+}
+function copyCode(){
+  var c=syncCfg();if(!c)return;var code=c.url+'#'+c.key;
+  if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(code).then(function(){toast('सेटअप कोड कॉपी झाला. Notes मध्ये ठेवा')},function(){prompt('हा कोड कॉपी करा',code)});
+  else prompt('हा कोड कॉपी करा',code);
+}
+function openSyncSheet(){
+  var bg=h('div',{class:'bg',onclick:close}),sh=h('div',{class:'sheet',role:'dialog','aria-modal':'true'});
+  document.body.appendChild(bg);document.body.appendChild(sh);document.body.style.overflow='hidden';
+  function close(){bg.remove();sh.remove();document.body.style.overflow=''}
+  var ta=h('textarea',{placeholder:'https://script.google.com/macros/s/…/exec#पासवर्ड',autocapitalize:'off',autocorrect:'off',spellcheck:'false'});
+  var msg=h('div',{class:'hint',text:''});
+  function go(){
+    var code=ta.value.trim(),i=code.lastIndexOf('#');
+    if(i<0||code.indexOf('https://script.google.com/')!==0){msg.textContent='कोड बरोबर नाही. URL, मग # आणि मग पासवर्ड असा हवा.';return}
+    var c={url:code.slice(0,i),key:code.slice(i+1)};msg.textContent='तपासत आहे…';
+    api(c,{action:'ping'}).then(function(r){
+      if(!r.ok){msg.textContent=r.err==='key'?'पासवर्ड चुकला.':'जोडता आले नाही.';return}
+      localStorage.setItem('lifeos.sync',JSON.stringify(c));close();syncStart();render();toast('बॅकअप सुरू झाला ✓');
+    }).catch(function(){msg.textContent='जोडता आले नाही. नेट व URL तपासा (Deploy मध्ये Who has access: Anyone हवे).'});
+  }
+  sh.appendChild(h('div',{class:'sh'},h('button',{class:'l',text:'रद्द',onclick:close}),h('b',{text:'Google Sheet बॅकअप'}),h('button',{class:'r',text:'जोडा',onclick:go})));
+  sh.appendChild(h('div',{class:'sb'},
+    h('div',{class:'lab',text:'सेटअप कोड चिकटवा'}),h('div',{class:'field'},ta),msg,
+    h('div',{class:'hint',text:'कोड कसा मिळवायचा: lifeos/apps-script/SETUP.md मधील पायऱ्या (एकदाच, ५ मिनिटे).'})));
+}
+function optRow(text,fn,bad){return h('div',{class:'row plain opt',onclick:fn},h('div',{class:'txt'},h('div',{class:'t',text:text,style:bad?'color:var(--bad)':''})),h('span',{class:'chev',text:'›'}))}
+function backupCard(){
+  var c=syncCfg(),box=h('div',{class:'foot'}),l=h('div',{class:'list'});
+  box.appendChild(h('div',{class:'gh'},h('span',{text:'बॅकअप'})));
+  if(c){
+    l.appendChild(h('div',{class:'row plain'},h('div',{class:'txt'},h('div',{class:'t',text:'Google Sheet बॅकअप चालू'}),h('div',{class:'s'},h('span',{id:'syncst',text:syncText()})))));
+    l.appendChild(optRow('आत्ता बॅकअप घ्या',function(){push(true)}));
+    l.appendChild(optRow('बॅकअपमधून परत आणा',pullNow));
+    l.appendChild(optRow('सेटअप कोड कॉपी करा',copyCode));
+    l.appendChild(optRow('Sheet बॅकअप बंद करा',function(){if(confirm('Sheet बॅकअप बंद करायचा? Sheet मधील माहिती तशीच राहील.')){localStorage.removeItem('lifeos.sync');render()}},true));
+  }else{
+    l.appendChild(h('div',{class:'row plain'},h('div',{class:'txt'},h('div',{class:'t',text:'सध्या बॅकअप नाही'}),h('div',{class:'s'},h('span',{text:'app काढला तर कामे जातात. Sheet बॅकअप सुरू करा.'})))));
+    l.appendChild(optRow('Google Sheet बॅकअप सुरू करा',openSyncSheet));
+  }
+  l.appendChild(optRow('फाइल म्हणून बॅकअप घ्या',backup));
+  l.appendChild(optRow('फाइलमधून परत आणा',function(){document.getElementById('restore').click()}));
+  box.appendChild(l);
+  box.appendChild(h('input',{type:'file',id:'restore',accept:'application/json,.json',style:'display:none',onchange:restore}));
+  return box;
 }
 
 /* ---------- backup ---------- */
@@ -700,9 +802,10 @@ function openSheet(task,defF){
     function(d){var i=SK.indexOf(seg)+d;return i>=0&&i<SK.length},
     function(d){seg=SK[SK.indexOf(seg)+d];renderPlan()});
   document.getElementById('q').oninput=function(){query=this.value;renderLog()};
-  document.addEventListener('visibilitychange',function(){if(!document.hidden)render()});
+  document.addEventListener('visibilitychange',function(){if(!document.hidden){render();if(syncCfg()&&(S.upd||0)>(+localStorage.getItem('lifeos.pushed')||0))push(false)}});
   if(navigator.storage&&navigator.storage.persist)navigator.storage.persist().catch(function(){});
   render();
+  syncStart();
   if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(function(){});
 })();
 })();
