@@ -205,6 +205,15 @@ main{padding:6px 16px calc(env(safe-area-inset-bottom,0px) + 96px)}
 .step{background:var(--fill);border-radius:10px;padding:10px 14px;font-size:15px;font-weight:600;color:var(--acc);min-width:84px}
 .step:active{opacity:.6}
 .tcur{font-weight:700;font-size:17px;text-align:center;flex:1}.tcur.none{color:var(--mut);font-weight:500}
+.s{display:block}
+.meta{display:flex;gap:6px;flex-wrap:wrap;align-items:center;margin-top:4px}
+.note2{margin-top:3px}
+.top>.tr{flex-direction:row;display:flex;align-items:center;gap:10px;margin-bottom:4px}
+.top .tr .add{margin:0}
+.flt{display:flex;align-items:center;gap:5px;height:34px;padding:0 13px;border-radius:17px;background:var(--card);box-shadow:var(--shadow);font-size:14px;font-weight:500}
+.flt.on{background:var(--acc-soft);color:var(--acc);font-weight:600}
+.flt .car{font-size:11px;opacity:.7}
+.row.opt{cursor:pointer}
 </style>
 </head>
 <body>
@@ -215,8 +224,7 @@ main{padding:6px 16px calc(env(safe-area-inset-bottom,0px) + 96px)}
     <main id="today"></main>
   </section>
   <section class="screen" id="s-plan">
-    <div class="top"><div><h1>सर्व कामे</h1><div class="sub">कधी कोणते काम करायचे</div></div><button class="add" data-add="plan" aria-label="नवीन काम"></button></div>
-    <div class="cats"></div>
+    <div class="top"><div><h1>सर्व कामे</h1><div class="sub">कधी कोणते काम करायचे</div></div><div class="tr"><button class="flt" id="flt" aria-label="विभाग फिल्टर"></button><button class="add" data-add="plan" aria-label="नवीन काम"></button></div></div>
     <main><div class="seg" id="seg"></div><div id="plan"></div></main>
   </section>
   <section class="screen" id="s-log">
@@ -416,13 +424,28 @@ function taskRow(t,dateIso,done,sub,subCls){
     h('button',{class:'chk',html:ICON.check,'aria-label':done?'पूर्ण काढा':'पूर्ण करा',onclick:function(){toggle(t,dateIso)}}),
     h('button',{class:'txt',onclick:function(){openSheet(t)}},
       h('div',{class:'t',text:t.title}),
-      h('div',{class:'s'+(subCls?' '+subCls:'')},pill(t),cpill(t),tm(t),sub?h('span',{text:sub}):null)));
+      meta(t,true,sub,subCls)));
   return r;
 }
 function vis(t){return !cat||t.c===cat}
 function visLog(e){if(!cat)return true;var c=e.c;if(c===undefined){var t=S.tasks.filter(function(x){return x.id===e.t})[0];c=t?t.c:''}return c===cat}
 function cpill(t){if(!t.c)return null;var n=CATS.filter(function(c){return c[0]===t.c})[0];return n?h('span',{class:'cpill c-'+t.c,text:n[1]}):null}
+function catName(){var c=CATS.filter(function(x){return x[0]===cat})[0];return c?c[1]:'सर्व'}
+function openCatMenu(){
+  var bg=h('div',{class:'bg',onclick:close}),sh=h('div',{class:'sheet',role:'dialog','aria-modal':'true'});
+  document.body.appendChild(bg);document.body.appendChild(sh);document.body.style.overflow='hidden';
+  function close(){bg.remove();sh.remove();document.body.style.overflow=''}
+  sh.appendChild(h('div',{class:'sh'},h('span',{style:'min-width:56px'}),h('b',{text:'विभाग निवडा'}),h('button',{class:'r',text:'बंद',onclick:close})));
+  var l=h('div',{class:'list'});
+  [['','सर्व विभाग']].concat(CATS).forEach(function(c){
+    l.appendChild(h('div',{class:'row plain opt',onclick:function(){cat=c[0];close();render()}},
+      h('div',{class:'txt'},h('div',{class:'t',text:c[1]})),cat===c[0]?h('span',{class:'tag',text:'✓'}):null));
+  });
+  sh.appendChild(h('div',{class:'sb'},l));
+}
 function renderCats(){
+  var f=document.getElementById('flt');f.textContent='';f.className='flt'+(cat?' on':'');
+  f.appendChild(h('span',{text:cat?catName():'सर्व विभाग'}));f.appendChild(h('span',{class:'car',text:'▾'}));
   document.querySelectorAll('.cats').forEach(function(box){
     box.textContent='';
     [['','सर्व']].concat(CATS).forEach(function(c){box.appendChild(h('button',{class:'cat'+(cat===c[0]?' on':''),text:c[1],onclick:function(){cat=c[0];render()}}))});
@@ -431,12 +454,18 @@ function renderCats(){
 function fmtTime(v){var a=v.split(':'),h=+a[0],m=a[1],pr=h<3?'रात्री':h<6?'पहाटे':h<12?'सकाळी':h<16?'दुपारी':h<20?'संध्याकाळी':'रात्री';return pr+' '+md(h%12||12)+':'+md(m)}
 function shortTime(h){return (h<3?'रात्री':h<6?'पहाटे':h<12?'सकाळी':h<16?'दुपारी':h<20?'संध्याकाळी':'रात्री')+' '+md(h%12||12)}
 function tm(t){return t.time?h('span',{class:'tm',text:fmtTime(t.time)}):null}
+function meta(t,showFreq,sub,subCls){
+  var m=[showFreq?pill(t):null,cpill(t),tm(t)].filter(Boolean),d=h('div',{class:'s'+(subCls?' '+subCls:'')});
+  if(m.length){var r=h('div',{class:'meta'});m.forEach(function(x){r.appendChild(x)});d.appendChild(r)}
+  if(sub)d.appendChild(h('div',{class:'note2',text:sub}));
+  return d;
+}
 function pill(t){return h('span',{class:'pill f-'+t.f,text:FREQ.filter(function(f){return f[0]===t.f})[0][1]})}
 function plainRow(t,sub,right,showPill){
   return h('div',{class:'row plain','data-id':t.id},
     h('button',{class:'txt',onclick:function(){openSheet(t)}},
       h('div',{class:'t',text:t.title}),
-      h('div',{class:'s'},showPill?pill(t):null,cpill(t),tm(t),sub?h('span',{text:sub}):null)),
+      meta(t,showPill,sub)),
     right||h('span',{class:'chev',text:'›'}));
 }
 function group(title,rows,cls,nosort){
@@ -658,6 +687,7 @@ function openSheet(task,defF){
   [['today','आज',ICON.today],['plan','सर्व कामे',ICON.plan],['log','नोंद',ICON.log]].forEach(function(x){
     nav.appendChild(h('button',{'data-tab':x[0],html:x[2]+'<span>'+x[1]+'</span>',onclick:function(){tab=x[0];window.scrollTo(0,0);render()}}));
   });
+  document.getElementById('flt').onclick=openCatMenu;
   document.querySelectorAll('.add').forEach(function(b){b.innerHTML=ICON.plus;b.onclick=function(){openSheet(null,b.dataset.add)}});
   var CKEYS=[''].concat(CATS.map(function(c){return c[0]}));
   function catPager(id,getEl){pager(document.getElementById(id),getEl,
