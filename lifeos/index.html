@@ -182,6 +182,12 @@ main{padding:6px 16px calc(env(safe-area-inset-bottom,0px) + 96px)}
 .field{border-radius:14px;box-shadow:var(--shadow)}
 .chip{border-radius:11px;padding:10px 0}
 .lab{text-transform:uppercase;letter-spacing:.4px;font-size:12.5px}
+.row{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+.list.sorting{overflow:visible}
+.list.sorting .row:not(.drag){transition:none}
+.row.drag{background:var(--card);z-index:4;border-radius:14px;box-shadow:0 10px 28px rgba(0,0,0,.22),0 0 0 .5px var(--line)}
+.row.drag::before{display:none}
+.row.drag+.row::before{display:none}
 </style>
 </head>
 <body>
@@ -277,8 +283,76 @@ function h(tag,p){
 }
 function toast(m){var t=h('div',{class:'toast',text:m});document.body.appendChild(t);setTimeout(function(){t.remove()},2200)}
 
+
+/* ---------- दाबून धरून क्रम बदला ---------- */
+function reorderTasks(ids){
+  var pos=[];S.tasks.forEach(function(t,i){if(ids.indexOf(t.id)>=0)pos.push(i)});
+  var by={};S.tasks.forEach(function(t){by[t.id]=t});
+  var next=ids.filter(function(id){return by[id]}).map(function(id){return by[id]});
+  if(next.length!==pos.length)return;
+  var same=next.every(function(t,i){return S.tasks[pos[i]]===t});
+  if(same)return;
+  next.forEach(function(t,i){S.tasks[pos[i]]=t});
+  save();
+}
+function makeSortable(list){
+  var row=null,timer=0,active=false,sx=0,sy=0,ly=0,grab=0,raf=0,supp=0;
+  function rowOf(e){var r=e.target.closest&&e.target.closest('.row[data-id]');return r&&list.contains(r)?r:null}
+  function begin(r,x,y){stop();row=r;sx=x;sy=y;ly=y;timer=setTimeout(activate,380)}
+  function stop(){clearTimeout(timer);timer=0}
+  function activate(){
+    if(!row)return;active=true;grab=ly-row.getBoundingClientRect().top;
+    row.classList.add('drag');list.classList.add('sorting');
+    if(navigator.vibrate)navigator.vibrate(12);
+    loop();
+  }
+  function loop(){
+    if(!active)return;
+    if(ly<90)window.scrollBy(0,-9);else if(ly>window.innerHeight-120)window.scrollBy(0,9);
+    place();raf=requestAnimationFrame(loop);
+  }
+  function place(){
+    row.style.transform='none';
+    var nat=row.getBoundingClientRect(),desired=ly-grab,c=desired+nat.height/2;
+    var p=row.previousElementSibling;
+    while(p){var pr=p.getBoundingClientRect();if(c<pr.top+pr.height/2){list.insertBefore(row,p);p=row.previousElementSibling}else break}
+    var n=row.nextElementSibling;
+    while(n){var nr=n.getBoundingClientRect();if(c>nr.top+nr.height/2){list.insertBefore(row,n.nextSibling);n=row.nextElementSibling}else break}
+    nat=row.getBoundingClientRect();
+    row.style.transform='translateY('+(desired-nat.top)+'px) scale(1.02)';
+  }
+  function move(x,y){
+    ly=y;
+    if(!active){if(row&&(Math.abs(y-sy)>8||Math.abs(x-sx)>8)){stop();row=null}return false}
+    return true;
+  }
+  function end(){
+    stop();var was=active;
+    if(active){
+      active=false;cancelAnimationFrame(raf);
+      row.classList.remove('drag');row.style.transform='';list.classList.remove('sorting');
+      supp=Date.now();
+      var ids=[].map.call(list.querySelectorAll('.row[data-id]'),function(r){return r.getAttribute('data-id')});
+      row=null;reorderTasks(ids);render();
+    }
+    row=null;return was;
+  }
+  list.addEventListener('touchstart',function(e){var r=rowOf(e);if(r&&e.touches.length===1)begin(r,e.touches[0].clientX,e.touches[0].clientY)},{passive:true});
+  list.addEventListener('touchmove',function(e){if(move(e.touches[0].clientX,e.touches[0].clientY))e.preventDefault()},{passive:false});
+  list.addEventListener('touchend',function(e){if(end()&&e.cancelable)e.preventDefault()});
+  list.addEventListener('touchcancel',function(){end()});
+  list.addEventListener('contextmenu',function(e){if(rowOf(e))e.preventDefault()});
+  list.addEventListener('click',function(e){if(Date.now()-supp<500){e.stopPropagation();e.preventDefault()}},true);
+  list.addEventListener('mousedown',function(e){
+    if(e.button!==0)return;var r=rowOf(e);if(!r)return;begin(r,e.clientX,e.clientY);
+    function mm(ev){move(ev.clientX,ev.clientY)}
+    function mu(){document.removeEventListener('mousemove',mm);document.removeEventListener('mouseup',mu);end()}
+    document.addEventListener('mousemove',mm);document.addEventListener('mouseup',mu);
+  });
+}
+
 function taskRow(t,dateIso,done,sub,subCls){
-  var r=h('div',{class:'row'+(done?' done':'')},
+  var r=h('div',{class:'row'+(done?' done':''),'data-id':t.id},
     h('button',{class:'chk',html:ICON.check,'aria-label':done?'पूर्ण काढा':'पूर्ण करा',onclick:function(){toggle(t,dateIso)}}),
     h('button',{class:'txt',onclick:function(){openSheet(t)}},
       h('div',{class:'t',text:t.title}),
@@ -287,15 +361,16 @@ function taskRow(t,dateIso,done,sub,subCls){
 }
 function pill(t){return h('span',{class:'pill f-'+t.f,text:FREQ.filter(function(f){return f[0]===t.f})[0][1]})}
 function plainRow(t,sub,right,showPill){
-  return h('div',{class:'row plain'},
+  return h('div',{class:'row plain','data-id':t.id},
     h('button',{class:'txt',onclick:function(){openSheet(t)}},
       h('div',{class:'t',text:t.title}),
       h('div',{class:'s'},showPill?pill(t):null,sub?h('span',{text:sub}):null)),
     right||h('span',{class:'chev',text:'›'}));
 }
-function group(title,rows,cls){
+function group(title,rows,cls,nosort){
   var l=h('div',{class:'list'});
   [].concat(rows).forEach(function(r){l.appendChild(r)});
+  if(!nosort&&l.children.length>1&&l.children[0].hasAttribute('data-id'))makeSortable(l);
   return h('div',{class:'group'},h('div',{class:'gh'+(cls?' '+cls:'')},h('span',{text:title})),l);
 }
 function empty(big,msg,btn){
@@ -326,9 +401,10 @@ function renderToday(){
   }else if(!over.length){
     el.appendChild(h('div',{class:'group'},h('div',{class:'list'},empty('☀️','आज कोणतेही काम नाही.'))));
   }
+  if(list.length>1)el.appendChild(h('div',{class:'note',style:'margin-top:10px',text:'क्रम बदलण्यासाठी कामावर बोट दाबून धरा व वर-खाली हलवा'}));
   var up=[];
   for(var i=1;i<=7;i++){var d=addDays(td,i),s=iso(d);S.tasks.forEach(function(t){if(t.f!=='daily'&&occurs(t,d))up.push({t:t,s:s})})}
-  if(up.length)el.appendChild(group('पुढील ७ दिवस',up.map(function(u){return plainRow(u.t,u.s===iso(addDays(td,1))?'उद्या':fmtLong(u.s),h('span',{class:'tag',text:md(parse(u.s).getDate())+' '+MON[parse(u.s).getMonth()].slice(0,3)}),true)})));
+  if(up.length)el.appendChild(group('पुढील ७ दिवस',up.map(function(u){return plainRow(u.t,u.s===iso(addDays(td,1))?'उद्या':fmtLong(u.s),h('span',{class:'tag',text:md(parse(u.s).getDate())+' '+MON[parse(u.s).getMonth()].slice(0,3)}),true)}),'',true));
 }
 
 function renderPlan(){
