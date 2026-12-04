@@ -190,20 +190,29 @@ main{padding:6px 16px calc(env(safe-area-inset-bottom,0px) + 96px)}
 .row.drag+.row::before{display:none}
 #s-plan{min-height:calc(100vh - 90px);min-height:calc(100dvh - 90px)}
 .tm{color:var(--acc);font-weight:600}
+.cats{display:flex;gap:8px;padding:8px 16px 2px;overflow-x:auto;scrollbar-width:none}
+.cats::-webkit-scrollbar{display:none}
+.cat{flex:none;padding:7px 15px;border-radius:18px;background:var(--card);box-shadow:var(--shadow);font-size:14px;font-weight:500}
+.cat.on{background:var(--acc);color:var(--on-acc);font-weight:600}
+.cpill{font-size:11.5px;font-weight:600;line-height:1;padding:2px 7px;border-radius:6px;color:var(--c);border:1px solid color-mix(in srgb,var(--c) 45%,transparent)}
+.c-study{--c:#0E9384}.c-office{--c:#6172F3}.c-home{--c:#C0622A}.c-other{--c:#8A8F98}
 </style>
 </head>
 <body>
 <div class="app">
   <section class="screen on" id="s-today">
     <div class="top"><div><h1>आज</h1><div class="sub" id="today-sub"></div></div><button class="add" data-add="once" aria-label="नवीन काम"></button></div>
+    <div class="cats"></div>
     <main id="today"></main>
   </section>
   <section class="screen" id="s-plan">
     <div class="top"><div><h1>सर्व कामे</h1><div class="sub">कधी कोणते काम करायचे</div></div><button class="add" data-add="plan" aria-label="नवीन काम"></button></div>
+    <div class="cats"></div>
     <main><div class="seg" id="seg"></div><div id="plan"></div></main>
   </section>
   <section class="screen" id="s-log">
     <div class="top"><div><h1>नोंद</h1><div class="sub">पूर्ण झालेल्या कामांची यादी</div></div></div>
+    <div class="cats"></div>
     <main><div id="stats"></div><input class="search" id="q" type="search" placeholder="शोधा" aria-label="शोधा"><div id="log"></div></main>
   </section>
 </div>
@@ -217,6 +226,8 @@ var MON=['जानेवारी','फेब्रुवारी','मार�
 var WD=['रविवार','सोमवार','मंगळवार','बुधवार','गुरुवार','शुक्रवार','शनिवार'];
 var WDS=['रवि','सोम','मंगळ','बुध','गुरु','शुक्र','शनि'];
 var WORDER=[1,2,3,4,5,6,0];
+var CATS=[['study','अभ्यास'],['office','ऑफिस'],['home','घर'],['other','इतर']];
+var cat='';
 var FREQ=[['daily','रोज'],['weekly','आठवडा'],['monthly','महिना'],['yearly','वर्ष'],['once','एकदा']];
 var ICON={
   plus:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>',
@@ -266,7 +277,7 @@ function sched(t){
 }
 function toggle(t,s){
   var i=-1;S.log.forEach(function(e,k){if(e.t===t.id&&e.d===s)i=k});
-  if(i>=0)S.log.splice(i,1);else S.log.push({t:t.id,d:s,n:t.title,ts:Date.now()});
+  if(i>=0)S.log.splice(i,1);else S.log.push({t:t.id,d:s,n:t.title,c:t.c||'',ts:Date.now()});
   save();render();
 }
 
@@ -359,8 +370,17 @@ function taskRow(t,dateIso,done,sub,subCls){
     h('button',{class:'chk',html:ICON.check,'aria-label':done?'पूर्ण काढा':'पूर्ण करा',onclick:function(){toggle(t,dateIso)}}),
     h('button',{class:'txt',onclick:function(){openSheet(t)}},
       h('div',{class:'t',text:t.title}),
-      h('div',{class:'s'+(subCls?' '+subCls:'')},pill(t),tm(t),sub?h('span',{text:sub}):null)));
+      h('div',{class:'s'+(subCls?' '+subCls:'')},pill(t),cpill(t),tm(t),sub?h('span',{text:sub}):null)));
   return r;
+}
+function vis(t){return !cat||t.c===cat}
+function visLog(e){if(!cat)return true;var c=e.c;if(c===undefined){var t=S.tasks.filter(function(x){return x.id===e.t})[0];c=t?t.c:''}return c===cat}
+function cpill(t){if(!t.c)return null;var n=CATS.filter(function(c){return c[0]===t.c})[0];return n?h('span',{class:'cpill c-'+t.c,text:n[1]}):null}
+function renderCats(){
+  document.querySelectorAll('.cats').forEach(function(box){
+    box.textContent='';
+    [['','सर्व']].concat(CATS).forEach(function(c){box.appendChild(h('button',{class:'cat'+(cat===c[0]?' on':''),text:c[1],onclick:function(){cat=c[0];render()}}))});
+  });
 }
 function fmtTime(v){var a=v.split(':'),h=+a[0],m=a[1],pr=h<3?'रात्री':h<6?'पहाटे':h<12?'सकाळी':h<16?'दुपारी':h<20?'संध्याकाळी':'रात्री';return pr+' '+md(h%12||12)+':'+md(m)}
 function tm(t){return t.time?h('span',{class:'tm',text:fmtTime(t.time)}):null}
@@ -369,7 +389,7 @@ function plainRow(t,sub,right,showPill){
   return h('div',{class:'row plain','data-id':t.id},
     h('button',{class:'txt',onclick:function(){openSheet(t)}},
       h('div',{class:'t',text:t.title}),
-      h('div',{class:'s'},showPill?pill(t):null,tm(t),sub?h('span',{text:sub}):null)),
+      h('div',{class:'s'},showPill?pill(t):null,cpill(t),tm(t),sub?h('span',{text:sub}):null)),
     right||h('span',{class:'chev',text:'›'}));
 }
 function group(title,rows,cls,nosort){
@@ -389,8 +409,8 @@ function renderToday(){
   var el=document.getElementById('today');el.textContent='';
   var td=now(),ts=iso(td),dm=doneMap();
   document.getElementById('today-sub').textContent=fmtLong(ts)+' '+md(td.getFullYear());
-  var over=S.tasks.filter(function(t){return t.f==='once'&&t.date<ts&&!dm[t.id+'|'+t.date]}).sort(function(a,b){return a.date<b.date?-1:1});
-  var list=S.tasks.filter(function(t){return occurs(t,td)});
+  var over=S.tasks.filter(function(t){return vis(t)&&t.f==='once'&&t.date<ts&&!dm[t.id+'|'+t.date]}).sort(function(a,b){return a.date<b.date?-1:1});
+  var list=S.tasks.filter(function(t){return vis(t)&&occurs(t,td)});
   var dn=list.filter(function(t){return dm[t.id+'|'+ts]}).length;
   if(!S.tasks.length){el.appendChild(empty('🗒️','अजून कोणतेही काम नाही.\nरोजचे, आठवड्याचे, महिन्याचे किंवा वर्षाचे काम नोंदवा.',['पहिले काम जोडा',function(){openSheet(null,'daily')}]));el.firstChild.querySelector('p').style.whiteSpace='pre-line';return}
   if(list.length){
@@ -408,7 +428,7 @@ function renderToday(){
   }
   if(list.length>1)el.appendChild(h('div',{class:'note',style:'margin-top:10px',text:'क्रम बदलण्यासाठी कामावर बोट दाबून धरा व वर-खाली हलवा'}));
   var up=[];
-  for(var i=1;i<=7;i++){var d=addDays(td,i),s=iso(d);S.tasks.forEach(function(t){if(t.f!=='daily'&&occurs(t,d))up.push({t:t,s:s})})}
+  for(var i=1;i<=7;i++){var d=addDays(td,i),s=iso(d);S.tasks.forEach(function(t){if(vis(t)&&t.f!=='daily'&&occurs(t,d))up.push({t:t,s:s})})}
   if(up.length)el.appendChild(group('पुढील ७ दिवस',up.map(function(u){return plainRow(u.t,u.s===iso(addDays(td,1))?'उद्या':fmtLong(u.s),h('span',{class:'tag',text:md(parse(u.s).getDate())+' '+MON[parse(u.s).getMonth()].slice(0,3)}),true)}),'',true));
 }
 
@@ -416,7 +436,7 @@ function renderPlan(){
   var sg=document.getElementById('seg');sg.textContent='';
   FREQ.forEach(function(f){sg.appendChild(h('button',{class:seg===f[0]?'on':'',text:f[1],onclick:function(){seg=f[0];renderPlan()}}))});
   var el=document.getElementById('plan');el.textContent='';
-  var items=S.tasks.filter(function(t){return t.f===seg});
+  var items=S.tasks.filter(function(t){return vis(t)&&t.f===seg});
   if(!items.length){var lab=FREQ.filter(function(f){return f[0]===seg})[0][1];el.appendChild(empty('📋','"'+lab+'" ची कामे अजून नाहीत.',['काम जोडा',function(){openSheet(null,seg)}]));return}
   var dm=doneMap();
   if(seg==='daily'){
@@ -438,15 +458,15 @@ function renderPlan(){
 }
 
 function renderLog(){
-  var st=document.getElementById('stats');st.textContent='';
+  var st=document.getElementById('stats');st.textContent='';var L=S.log.filter(visLog);
   var td=now(),ym=iso(td).slice(0,7),y=iso(td).slice(0,4);
-  var cm=S.log.filter(function(e){return e.d.slice(0,7)===ym}).length,cy=S.log.filter(function(e){return e.d.slice(0,4)===y}).length;
+  var cm=L.filter(function(e){return e.d.slice(0,7)===ym}).length,cy=L.filter(function(e){return e.d.slice(0,4)===y}).length;
   st.appendChild(h('div',{class:'stats'},
     h('div',{class:'stat'},h('b',{text:md(cm)}),h('span',{text:'या महिन्यात पूर्ण'})),
     h('div',{class:'stat'},h('b',{text:md(cy)}),h('span',{text:'या वर्षात पूर्ण'}))));
   var el=document.getElementById('log');el.textContent='';
   var q=query.trim().toLowerCase();
-  var rows=S.log.filter(function(e){return !q||e.n.toLowerCase().indexOf(q)>=0}).sort(function(a,b){return a.d===b.d?b.ts-a.ts:(a.d<b.d?1:-1)});
+  var rows=L.filter(function(e){return !q||e.n.toLowerCase().indexOf(q)>=0}).sort(function(a,b){return a.d===b.d?b.ts-a.ts:(a.d<b.d?1:-1)});
   if(!rows.length)el.appendChild(empty('🗂️',q?'काही सापडले नाही.':'अजून एकही काम पूर्ण झालेले नाही.\nकाम पूर्ण केले की येथे नोंद होईल.'));
   var shown=rows.slice(0,400),i=0;
   while(i<shown.length){
@@ -473,6 +493,7 @@ function renderLog(){
 function render(){
   document.querySelectorAll('.screen').forEach(function(s){s.classList.toggle('on',s.id==='s-'+tab)});
   document.querySelectorAll('#nav button').forEach(function(b){b.classList.toggle('on',b.dataset.tab===tab)});
+  renderCats();
   if(tab==='today')renderToday();else if(tab==='plan')renderPlan();else renderLog();
 }
 
@@ -501,7 +522,7 @@ function restore(ev){
 /* ---------- add / edit sheet ---------- */
 function openSheet(task,defF){
   var td=now(),isNew=!task;
-  var t=task?JSON.parse(JSON.stringify(task)):{id:uid(),title:'',f:defF==='plan'?seg:(defF||'once'),wds:[td.getDay()],dom:td.getDate(),m:td.getMonth(),date:iso(td),start:iso(td),note:''};
+  var t=task?JSON.parse(JSON.stringify(task)):{id:uid(),title:'',f:defF==='plan'?seg:(defF||'once'),c:cat,wds:[td.getDay()],dom:td.getDate(),m:td.getMonth(),date:iso(td),start:iso(td),note:''};
   var bg=h('div',{class:'bg',onclick:close}),sh=h('div',{class:'sheet',role:'dialog','aria-modal':'true'});
   document.body.appendChild(bg);document.body.appendChild(sh);
   document.body.style.overflow='hidden';
@@ -540,6 +561,10 @@ function openSheet(task,defF){
     }else{
       b.appendChild(h('div',{class:'hint',text:'हे काम दररोज "आज" मध्ये दिसेल.'}));
     }
+    b.appendChild(h('div',{class:'lab',text:'विभाग (ऐच्छिक)'}));
+    var cc=h('div',{class:'field chips'});
+    CATS.forEach(function(c){cc.appendChild(h('button',{class:'chip'+(t.c===c[0]?' on':''),text:c[1],onclick:function(){t.c=t.c===c[0]?'':c[0];draw()}}))});
+    b.appendChild(cc);
     b.appendChild(h('div',{class:'lab',text:'वेळ (ऐच्छिक)'}));
     var tmi=h('input',{type:'time',value:t.time||'','aria-label':'वेळ',onchange:function(){t.time=tmi.value||'';draw()}});
     b.appendChild(h('div',{class:'field'},tmi));
