@@ -189,6 +189,7 @@ main{padding:6px 16px calc(env(safe-area-inset-bottom,0px) + 96px)}
 .row.drag::before{display:none}
 .row.drag+.row::before{display:none}
 #s-plan{min-height:calc(100vh - 90px);min-height:calc(100dvh - 90px)}
+.tm{color:var(--acc);font-weight:600}
 </style>
 </head>
 <body>
@@ -358,15 +359,17 @@ function taskRow(t,dateIso,done,sub,subCls){
     h('button',{class:'chk',html:ICON.check,'aria-label':done?'पूर्ण काढा':'पूर्ण करा',onclick:function(){toggle(t,dateIso)}}),
     h('button',{class:'txt',onclick:function(){openSheet(t)}},
       h('div',{class:'t',text:t.title}),
-      h('div',{class:'s'+(subCls?' '+subCls:'')},pill(t),sub?h('span',{text:sub}):null)));
+      h('div',{class:'s'+(subCls?' '+subCls:'')},pill(t),tm(t),sub?h('span',{text:sub}):null)));
   return r;
 }
+function fmtTime(v){var a=v.split(':'),h=+a[0],m=a[1],pr=h<3?'रात्री':h<6?'पहाटे':h<12?'सकाळी':h<16?'दुपारी':h<20?'संध्याकाळी':'रात्री';return pr+' '+md(h%12||12)+':'+md(m)}
+function tm(t){return t.time?h('span',{class:'tm',text:fmtTime(t.time)}):null}
 function pill(t){return h('span',{class:'pill f-'+t.f,text:FREQ.filter(function(f){return f[0]===t.f})[0][1]})}
 function plainRow(t,sub,right,showPill){
   return h('div',{class:'row plain','data-id':t.id},
     h('button',{class:'txt',onclick:function(){openSheet(t)}},
       h('div',{class:'t',text:t.title}),
-      h('div',{class:'s'},showPill?pill(t):null,sub?h('span',{text:sub}):null)),
+      h('div',{class:'s'},showPill?pill(t):null,tm(t),sub?h('span',{text:sub}):null)),
     right||h('span',{class:'chev',text:'›'}));
 }
 function group(title,rows,cls,nosort){
@@ -398,7 +401,7 @@ function renderToday(){
   }
   if(over.length)el.appendChild(group('उशीर झालेली ('+md(over.length)+')',over.map(function(t){return taskRow(t,t.date,false,fmt(t.date)+' पर्यंत','bad')}),'bad'));
   if(list.length){
-    list.sort(function(a,b){return (!!dm[a.id+'|'+ts])-(!!dm[b.id+'|'+ts])});
+    list.sort(function(a,b){var d=(!!dm[a.id+'|'+ts])-(!!dm[b.id+'|'+ts]);return d||(a.time||'99:99').localeCompare(b.time||'99:99')});
     el.appendChild(group('आज',list.map(function(t){return taskRow(t,ts,!!dm[t.id+'|'+ts],t.f==='daily'||t.f==='once'?(t.note||''):sched(t)+(t.note?' · '+t.note:''))})));
   }else if(!over.length){
     el.appendChild(h('div',{class:'group'},h('div',{class:'list'},empty('☀️','आज कोणतेही काम नाही.'))));
@@ -537,6 +540,10 @@ function openSheet(task,defF){
     }else{
       b.appendChild(h('div',{class:'hint',text:'हे काम दररोज "आज" मध्ये दिसेल.'}));
     }
+    b.appendChild(h('div',{class:'lab',text:'वेळ (ऐच्छिक)'}));
+    var tmi=h('input',{type:'time',value:t.time||'','aria-label':'वेळ',onchange:function(){t.time=tmi.value||'';draw()}});
+    b.appendChild(h('div',{class:'field'},tmi));
+    if(t.time)b.appendChild(h('button',{class:'hint',style:'color:var(--acc)',text:'वेळ काढा',onclick:function(){t.time='';draw()}}));
     b.appendChild(h('div',{class:'lab',text:'टिप (ऐच्छिक)'}));
     var no=h('textarea',{placeholder:'थोडक्यात माहिती',maxlength:'300',oninput:function(){t.note=no.value}});no.value=t.note||'';
     b.appendChild(h('div',{class:'field'},no));
