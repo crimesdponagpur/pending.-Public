@@ -4,7 +4,9 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>LifeOS</title>
-<meta name="theme-color" content="#0F5132">
+<meta name="theme-color" content="#F2F2F7" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#000000" media="(prefers-color-scheme: dark)">
+<meta name="color-scheme" content="light dark">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icon-192.png">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
@@ -12,618 +14,438 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="LifeOS">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Noto+Sans+Devanagari:wght@400;500;600;700&display=swap">
-<script src="config.js"></script>
+<meta name="format-detection" content="telephone=no">
 <style>
-/* Layout: one phone-width column, three tabs, floating + for capture. On desktop the column is centred on a calm backdrop. */
 :root{
-  --bg:#F3F6F4; --surface:#FFFFFF; --ink:#0E1F18; --muted:#66786F; --line:#E3EAE6;
-  --accent:#0F5132; --accent-2:#1B7A4E; --accent-soft:#E2F1E8; --on-accent:#FFFFFF;
-  --warn:#B7791F; --warn-soft:#FBF1DC; --bad:#C0392B; --shadow:0 8px 28px rgba(15,81,50,.14);
-  --font:'Plus Jakarta Sans','Noto Sans Devanagari',system-ui,-apple-system,sans-serif;
+  --bg:#F2F2F7; --card:#FFFFFF; --ink:#111114; --mut:#6C6C74; --line:#E5E5EA; --fill:#EFEFF4;
+  --acc:#1B7A4E; --acc-soft:#E3F3EA; --on-acc:#FFFFFF; --bad:#D63B2F; --warn:#B26A00; --warn-soft:#FBF0DC;
+  --font:-apple-system,BlinkMacSystemFont,"SF Pro Text","Helvetica Neue","Noto Sans Devanagari","Kohinoor Devanagari",system-ui,sans-serif;
+  color-scheme:light dark;
 }
-@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){
-  --bg:#0A120E; --surface:#121E18; --ink:#E9F2ED; --muted:#8FA399; --line:#1F2E26;
-  --accent:#3FBF88; --accent-2:#2FA372; --accent-soft:#16301F; --on-accent:#06150E;
-  --warn:#E5B04E; --warn-soft:#2B2310; --bad:#F0705F; --shadow:0 8px 28px rgba(0,0,0,.5); color-scheme:dark}}
-:root[data-theme="dark"]{
-  --bg:#0A120E; --surface:#121E18; --ink:#E9F2ED; --muted:#8FA399; --line:#1F2E26;
-  --accent:#3FBF88; --accent-2:#2FA372; --accent-soft:#16301F; --on-accent:#06150E;
-  --warn:#E5B04E; --warn-soft:#2B2310; --bad:#F0705F; --shadow:0 8px 28px rgba(0,0,0,.5); color-scheme:dark}
+@media (prefers-color-scheme:dark){:root{
+  --bg:#000000; --card:#1C1C1E; --ink:#F2F2F7; --mut:#98989F; --line:#2C2C2E; --fill:#2C2C2E;
+  --acc:#30D158; --acc-soft:#10261A; --on-acc:#04140A; --bad:#FF6961; --warn:#FFB340; --warn-soft:#2B2110;}}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
-html,body{height:100%}
-body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--font);font-size:15px;line-height:1.45;padding-top:env(safe-area-inset-top,0px)}
-button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
-input{font:inherit;color:inherit}
-:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
-.app{max-width:440px;margin:0 auto;min-height:100%;position:relative;background:var(--bg);display:flex;flex-direction:column}
-@media(min-width:700px){body{background:color-mix(in srgb,var(--bg) 70%,var(--accent) 6%)}.app{box-shadow:0 0 0 1px var(--line),var(--shadow)}}
-.screen{flex:1;padding:8px max(16px,env(safe-area-inset-left,0px)) 150px max(16px,env(safe-area-inset-right,0px));display:none}
-.screen.on{display:block;animation:in .22s ease}
-@keyframes in{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
-@media(prefers-reduced-motion:reduce){.screen.on{animation:none}}
-header.top{display:flex;align-items:center;gap:12px;padding:14px max(16px,env(safe-area-inset-right,0px)) 12px max(16px,env(safe-area-inset-left,0px))}
-.logo{width:40px;height:40px;flex:none}
-.hello{min-width:0;flex:1}
-.hello b{display:block;font-size:19px;font-weight:700;letter-spacing:-.01em}
-.hello span{color:var(--muted);font-size:13px}
-.icon-btn{width:40px;height:40px;border-radius:12px;display:grid;place-items:center;color:var(--muted)}
-.icon-btn:hover{background:var(--surface)}
-h2.t{font-size:13px;font-weight:600;color:var(--muted);letter-spacing:.04em;margin:22px 2px 10px;text-transform:uppercase}
-.card{background:var(--surface);border:1px solid var(--line);border-radius:20px;padding:18px}
-.hero{background:var(--accent);color:var(--on-accent);border:0;position:relative;overflow:hidden}
-.hero small{opacity:.8;font-size:13px}
-.hero .big{font-size:40px;font-weight:800;letter-spacing:-.03em;font-variant-numeric:tabular-nums;line-height:1.1;margin:4px 0 16px}
-.bar{height:8px;border-radius:99px;background:rgba(255,255,255,.22);overflow:hidden}
-.bar i{display:block;height:100%;border-radius:99px;background:#fff;transition:width .4s}
-.hero .row{display:flex;justify-content:space-between;font-size:13px;margin-top:8px;opacity:.92;font-variant-numeric:tabular-nums}
-.list{display:flex;flex-direction:column}
-.item{display:flex;align-items:center;gap:12px;padding:13px 2px;border-bottom:1px solid var(--line)}
-.item:last-child{border-bottom:0}
-.item .main{flex:1;min-width:0}
-.item .main b{display:block;font-weight:600;overflow-wrap:anywhere}
-.item .main span{color:var(--muted);font-size:13px}
-.amt{font-weight:700;font-variant-numeric:tabular-nums;white-space:nowrap}
-.chk{width:26px;height:26px;border-radius:50%;border:2px solid var(--line);display:grid;place-items:center;flex:none;color:transparent;transition:.15s}
-.chk:hover{border-color:var(--accent)}
-.done .chk{background:var(--accent);border-color:var(--accent);color:var(--on-accent)}
-.done .main b{text-decoration:line-through;color:var(--muted)}
-.dot{width:40px;height:40px;border-radius:13px;display:grid;place-items:center;background:var(--accent-soft);color:var(--accent);flex:none;font-size:18px}
-.pill{font-size:12px;font-weight:600;padding:3px 9px;border-radius:99px;background:var(--accent-soft);color:var(--accent);white-space:nowrap}
-.pill.warn{background:var(--warn-soft);color:var(--warn)}
-.empty{color:var(--muted);text-align:center;padding:22px 8px;font-size:14px}
-.cats{display:flex;flex-direction:column;gap:14px}
-.cat .h{display:flex;justify-content:space-between;font-size:14px;margin-bottom:6px}
-.cat .h b{font-weight:600}
-.cat .tr{height:8px;border-radius:99px;background:var(--accent-soft);overflow:hidden}
-.cat .tr i{display:block;height:100%;background:var(--accent-2);border-radius:99px}
-.quick{display:flex;gap:10px;margin-top:4px}
-.quick button{flex:1;display:flex;align-items:center;justify-content:center;gap:8px;padding:14px;border-radius:16px;background:var(--surface);border:1px solid var(--line);font-weight:600}
-.quick button:hover{border-color:var(--accent)}
-.line-in{display:flex;gap:8px;background:var(--surface);border:1px solid var(--line);border-radius:16px;padding:6px 6px 6px 16px;align-items:center}
-.line-in input{flex:1;min-width:0;border:0;background:none;outline:0;padding:10px 0;font-size:16px}
-.line-in:focus-within{border-color:var(--accent)}
-.hint{color:var(--muted);font-size:13px;margin:8px 4px 0}
-.btn{background:var(--accent);color:var(--on-accent);border-radius:12px;padding:12px 18px;font-weight:700}
-.btn:active{transform:scale(.98)}
-.btn.wide{width:100%;padding:16px;border-radius:16px;font-size:16px}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--font);font-size:17px;line-height:1.35;-webkit-font-smoothing:antialiased}
+button,input,select,textarea{font:inherit;color:inherit}
+button{background:none;border:0;padding:0;cursor:pointer;-webkit-appearance:none}
+:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+.app{max-width:480px;margin:0 auto;min-height:100vh;min-height:100dvh;position:relative}
+@media(min-width:700px){body{background:var(--fill)}.app{background:var(--bg);box-shadow:0 0 0 1px var(--line)}}
+
+/* header */
+.top{padding:calc(env(safe-area-inset-top,0px) + 14px) 20px 6px;display:flex;align-items:flex-end;justify-content:space-between;gap:12px}
+.top h1{margin:0;font-size:34px;line-height:1.1;font-weight:700;letter-spacing:-.4px}
+.top .sub{color:var(--mut);font-size:15px;margin-top:2px}
+.add{width:36px;height:36px;border-radius:50%;background:var(--acc);color:var(--on-acc);display:grid;place-items:center;flex:none;margin-bottom:4px}
+.add svg{width:20px;height:20px}
+.add:active{opacity:.8}
+
+/* content */
+main{padding:6px 16px calc(env(safe-area-inset-bottom,0px) + 96px)}
+.screen{display:none}.screen.on{display:block}
+.group{margin:18px 0 0}
+.gh{font-size:13px;font-weight:600;color:var(--mut);text-transform:none;letter-spacing:.2px;padding:0 6px 6px;display:flex;justify-content:space-between}
+.gh.bad{color:var(--bad)}
+.list{background:var(--card);border-radius:14px;overflow:hidden}
+.row{display:flex;align-items:center;gap:12px;padding:12px 14px;min-height:56px;position:relative}
+.row+.row::before{content:"";position:absolute;top:0;left:52px;right:0;height:1px;background:var(--line)}
+.row.plain+.row.plain::before{left:14px}
+.chk{width:28px;height:28px;border-radius:50%;border:2px solid var(--mut);flex:none;display:grid;place-items:center;transition:background .15s,border-color .15s}
+.chk svg{width:16px;height:16px;opacity:0;transform:scale(.6);transition:.15s;stroke:var(--on-acc)}
+.row.done .chk{background:var(--acc);border-color:var(--acc)}
+.row.done .chk svg{opacity:1;transform:none}
+.row.done .t{color:var(--mut);text-decoration:line-through;text-decoration-color:var(--mut)}
+.txt{flex:1;min-width:0;text-align:left}
+.t{font-size:17px;overflow-wrap:anywhere}
+.s{font-size:13px;color:var(--mut);margin-top:1px;overflow-wrap:anywhere}
+.s.bad{color:var(--bad)}
+.chev{color:var(--mut);opacity:.6;font-size:20px;flex:none}
+.tag{font-size:12px;font-weight:600;color:var(--acc);background:var(--acc-soft);border-radius:8px;padding:2px 8px;flex:none}
+
+/* progress */
+.prog{background:var(--card);border-radius:14px;padding:14px;margin-top:10px}
+.prog .n{display:flex;justify-content:space-between;align-items:baseline;font-size:15px;color:var(--mut)}
+.prog .n b{font-size:22px;color:var(--ink);font-weight:700}
+.bar{height:8px;background:var(--fill);border-radius:4px;margin-top:10px;overflow:hidden}
+.bar i{display:block;height:100%;background:var(--acc);border-radius:4px;transition:width .3s}
+
+/* segmented */
+.seg{display:flex;background:var(--fill);border-radius:10px;padding:2px;margin:8px 0 0;gap:2px}
+.seg button{flex:1;padding:7px 2px;border-radius:8px;font-size:14px;font-weight:500;color:var(--ink);white-space:nowrap}
+.seg button.on{background:var(--card);box-shadow:0 1px 3px rgba(0,0,0,.14);font-weight:600}
+@media(prefers-color-scheme:dark){.seg button.on{background:#48484A}}
+
+/* empty */
+.empty{text-align:center;color:var(--mut);padding:44px 24px}
+.empty .big{font-size:44px;margin-bottom:6px}
+.empty p{margin:4px 0 16px;font-size:15px}
+.btn{display:inline-block;background:var(--acc);color:var(--on-acc);font-weight:600;border-radius:12px;padding:12px 22px;font-size:16px}
+.btn.ghost{background:var(--card);color:var(--acc)}
+.btn.danger{background:var(--card);color:var(--bad)}
+.btn.block{display:block;width:100%;text-align:center}
+
+/* search */
+.search{width:100%;border:0;background:var(--fill);border-radius:10px;padding:9px 12px;font-size:16px;margin-top:8px;-webkit-appearance:none}
+.stats{display:flex;gap:10px;margin-top:10px}
+.stat{flex:1;background:var(--card);border-radius:14px;padding:12px 14px}
+.stat b{display:block;font-size:26px;font-weight:700;line-height:1.1}
+.stat span{font-size:13px;color:var(--mut)}
+.foot{margin-top:26px;display:grid;gap:10px}
+.note{font-size:13px;color:var(--mut);padding:0 6px;text-align:center}
+
 /* tab bar */
-nav.tabs{position:fixed;bottom:0;left:50%;transform:translateX(-50%);width:100%;max-width:440px;background:color-mix(in srgb,var(--surface) 92%,transparent);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);border-top:1px solid var(--line);display:grid;grid-template-columns:1fr 1fr 1fr;padding:8px max(16px,env(safe-area-inset-left,0px)) calc(8px + env(safe-area-inset-bottom,0px)) max(16px,env(safe-area-inset-right,0px));z-index:20}
-nav.tabs button{display:flex;flex-direction:column;align-items:center;gap:3px;padding:6px 0;font-size:12px;font-weight:600;color:var(--muted);border-radius:12px}
-nav.tabs button.on{color:var(--accent)}
-nav.tabs svg{width:24px;height:24px}
-.fab{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(64px + env(safe-area-inset-bottom,0px));width:60px;height:60px;border-radius:50%;background:var(--accent);color:var(--on-accent);display:grid;place-items:center;box-shadow:var(--shadow);z-index:30;transition:transform .15s}
-.fab:active{transform:translateX(-50%) scale(.94)}
-.fab svg{width:28px;height:28px}
+.tabs{position:fixed;left:0;right:0;bottom:0;z-index:5;display:flex;justify-content:center;
+  background:color-mix(in srgb,var(--bg) 82%,transparent);-webkit-backdrop-filter:saturate(180%) blur(20px);backdrop-filter:saturate(180%) blur(20px);
+  border-top:1px solid var(--line);padding-bottom:env(safe-area-inset-bottom,0px)}
+.tabs nav{display:flex;width:100%;max-width:480px}
+.tabs button{flex:1;display:flex;flex-direction:column;align-items:center;gap:2px;padding:7px 0 6px;font-size:11px;font-weight:500;color:var(--mut)}
+.tabs button svg{width:26px;height:26px}
+.tabs button.on{color:var(--acc)}
+
 /* sheet */
-.scrim{position:fixed;inset:0;background:rgba(5,15,10,.45);z-index:40;opacity:0;pointer-events:none;transition:.2s}
-.scrim.on{opacity:1;pointer-events:auto}
-.sheet{position:fixed;left:50%;bottom:0;width:100%;max-width:440px;transform:translate(-50%,105%);background:var(--surface);border-radius:26px 26px 0 0;z-index:50;padding:10px max(18px,env(safe-area-inset-left,0px)) calc(18px + env(safe-area-inset-bottom,0px)) max(18px,env(safe-area-inset-right,0px));transition:transform .26s cubic-bezier(.2,.8,.2,1);max-height:92%;overflow:auto}
-.sheet.on{transform:translate(-50%,0)}
-.grab{width:40px;height:4px;border-radius:9px;background:var(--line);margin:0 auto 12px}
-.seg{display:grid;grid-template-columns:1fr 1fr;background:var(--bg);border-radius:14px;padding:4px;margin-bottom:14px}
-.seg button{padding:10px;border-radius:11px;font-weight:600;color:var(--muted)}
-.seg button.on{background:var(--surface);color:var(--ink);box-shadow:0 1px 4px rgba(0,0,0,.1)}
-.amount{display:flex;align-items:baseline;justify-content:center;gap:4px;font-size:52px;font-weight:800;letter-spacing:-.03em;font-variant-numeric:tabular-nums;padding:6px 0 10px}
-.amount span{font-size:28px;color:var(--muted);font-weight:600}
-.chips{display:flex;flex-wrap:wrap;gap:8px;margin:6px 0 12px}
-.chip{padding:10px 14px;border-radius:99px;border:1px solid var(--line);font-weight:600;font-size:14px;background:var(--surface)}
-.chip.on{background:var(--accent);border-color:var(--accent);color:var(--on-accent)}
-.pad{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:8px 0 14px}
-.pad button{padding:14px 0;border-radius:14px;background:var(--bg);font-size:22px;font-weight:600;font-variant-numeric:tabular-nums}
-.pad button:active{background:var(--accent-soft)}
-.toast{position:fixed;left:50%;bottom:calc(140px + env(safe-area-inset-bottom,0px));transform:translate(-50%,20px);background:var(--ink);color:var(--bg);padding:11px 18px;border-radius:14px;font-weight:600;font-size:14px;opacity:0;pointer-events:none;transition:.25s;z-index:60;display:flex;gap:14px;align-items:center;white-space:nowrap}
-.toast.on{opacity:1;transform:translate(-50%,0);pointer-events:auto}
-.toast button{color:var(--accent-soft);font-weight:700;text-decoration:underline}
-:root:not([data-theme="dark"]) .toast button{color:#7FE0B0}
-.month-nav{display:flex;align-items:center;justify-content:space-between;margin:6px 0 4px}
-.month-nav b{font-size:17px}
-.row-del{opacity:.5;padding:6px}
-.row-del:hover{opacity:1;color:var(--bad)}
-
-.skel{height:14px;border-radius:8px;background:linear-gradient(90deg,var(--line),var(--accent-soft),var(--line));background-size:200% 100%;animation:sh 1.2s infinite linear;margin:14px 0}
-@keyframes sh{to{background-position:-200% 0}}
-@media(prefers-reduced-motion:reduce){.skel{animation:none}}
-.pending{opacity:.55}
-.note-in{width:100%;border:1px solid var(--line);background:var(--bg);border-radius:12px;padding:11px 14px;font-size:15px;outline:0;margin-bottom:6px}
-.note-in:focus{border-color:var(--accent)}
-.link{color:inherit;text-decoration:underline;opacity:.92}
-.err{padding:30px 16px;text-align:center}
-.err p{color:var(--muted);margin:0 0 14px}
-.sheet[hidden],[hidden]{display:none!important}
-body:not(.ready) nav.tabs{display:none}
-
-/* लोगो अॅनिमेशन: हिरवे वर्तुळ भरते, मग खरी खूण (tick) काढली जाते */
-.logo{overflow:visible}
-.lg-ring{stroke-dasharray:780;stroke-dashoffset:0}
-.lg-tick{stroke-dasharray:150;stroke-dashoffset:0}
-.play .lg-ring{animation:lgRing .6s ease-out .1s both}
-.play .lg-tick{animation:lgTick .35s ease-out .7s both}
-@keyframes lgRing{from{stroke-dashoffset:780}to{stroke-dashoffset:0}}
-@keyframes lgTick{from{stroke-dashoffset:150}to{stroke-dashoffset:0}}
-.logo.big{width:120px;height:120px;border-radius:28px;box-shadow:var(--shadow)}
-#splash{position:fixed;inset:0;z-index:100;display:grid;place-items:center;background:var(--bg);animation:splashOut .3s ease 1.25s forwards}
-@keyframes splashOut{to{opacity:0;visibility:hidden}}
-#logo{cursor:pointer}
-@media(prefers-reduced-motion:reduce){#splash{display:none}.play .lg-ring,.play .lg-tick{animation:none}}
+.bg{position:fixed;inset:0;background:rgba(0,0,0,.4);z-index:10;animation:fade .2s}
+.sheet{position:fixed;left:0;right:0;bottom:0;margin:0 auto;max-width:480px;max-height:94vh;max-height:94dvh;overflow:auto;-webkit-overflow-scrolling:touch;
+  background:var(--bg);border-radius:16px 16px 0 0;z-index:11;animation:up .26s cubic-bezier(.2,.8,.2,1);padding-bottom:calc(env(safe-area-inset-bottom,0px) + 20px)}
+.sh{position:sticky;top:0;background:var(--bg);display:flex;align-items:center;justify-content:space-between;padding:14px 16px 10px;z-index:1;border-bottom:1px solid var(--line)}
+.sh b{font-size:17px}
+.sh button{font-size:17px;color:var(--acc);min-width:56px}
+.sh button.r{text-align:right;font-weight:600}
+.sh button.l{text-align:left;color:var(--mut)}
+.sb{padding:14px 16px 0}
+.field{background:var(--card);border-radius:12px;overflow:hidden}
+.field input[type=text],.field textarea,.field select,.field input[type=date]{width:100%;border:0;background:transparent;padding:13px 14px;font-size:17px;-webkit-appearance:none;appearance:none;outline:none;border-radius:0}
+.field textarea{resize:none;min-height:70px;display:block}
+.field+.lab,.lab{font-size:13px;color:var(--mut);padding:16px 6px 6px;font-weight:600}
+.pair{display:flex;gap:1px;background:var(--line)}
+.pair>*{flex:1;background:var(--card)}
+.chips{display:flex;flex-wrap:wrap;gap:8px;padding:12px}
+.chip{border-radius:10px;background:var(--fill);padding:9px 0;min-width:calc(25% - 8px);flex:1 0 auto;text-align:center;font-size:15px;font-weight:500}
+.chip.on{background:var(--acc);color:var(--on-acc)}
+.hint{font-size:13px;color:var(--mut);padding:8px 6px 0}
+.sb .btn.block{margin-top:20px}
+.shake{animation:shake .3s}
+@keyframes up{from{transform:translateY(100%)}to{transform:none}}
+@keyframes fade{from{opacity:0}to{opacity:1}}
+@keyframes shake{25%{transform:translateX(-6px)}75%{transform:translateX(6px)}}
+.toast{position:fixed;left:50%;bottom:calc(env(safe-area-inset-bottom,0px) + 90px);transform:translateX(-50%);background:#2b2b2e;color:#fff;border-radius:20px;padding:9px 16px;font-size:14px;z-index:20;animation:fade .2s;max-width:90%}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 </style>
-
 </head>
 <body>
-<div id="splash" aria-hidden="true"><svg class="logo big play" viewBox="0 0 512 512" aria-label="LifeOS"><rect width="512" height="512" rx="116" fill="#0F5132"/><circle cx="256" cy="256" r="124" fill="none" stroke="#fff" stroke-opacity=".22" stroke-width="40"/><circle class="lg-ring" cx="256" cy="256" r="124" fill="none" stroke="#fff" stroke-width="40" stroke-linecap="round" transform="rotate(-90 256 256)"/><path class="lg-tick" d="M212 262l34 34 62-72" fill="none" stroke="#7FE0B0" stroke-width="34" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
-<div class="app" id="app">
-  <header class="top">
-    <svg class="logo play" id="logo" viewBox="0 0 512 512" aria-label="LifeOS"><rect width="512" height="512" rx="116" fill="#0F5132"/><circle cx="256" cy="256" r="124" fill="none" stroke="#fff" stroke-opacity=".22" stroke-width="40"/><circle class="lg-ring" cx="256" cy="256" r="124" fill="none" stroke="#fff" stroke-width="40" stroke-linecap="round" transform="rotate(-90 256 256)"/><path class="lg-tick" d="M212 262l34 34 62-72" fill="none" stroke="#7FE0B0" stroke-width="34" stroke-linecap="round" stroke-linejoin="round"/></svg>
-    <div class="hello"><b id="hdTitle">नमस्कार</b><span id="hdDate">&nbsp;</span></div>
-    <button class="icon-btn" id="themeBtn" aria-label="Theme बदला"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg></button>
-  </header>
-
-  <div id="loading" class="screen on" aria-busy="true">
-    <div class="card"><div class="skel" style="width:40%"></div><div class="skel" style="height:34px;width:60%"></div><div class="skel"></div></div>
-    <div class="card" style="margin-top:12px"><div class="skel"></div><div class="skel" style="width:80%"></div></div>
-  </div>
-  <div id="auth" class="screen" role="dialog" aria-label="LifeOS जोडा">
-    <div class="card">
-      <h2 class="t" style="margin:0 0 6px">पहिल्यांदा एकदाच जोडा</h2>
-      <p class="hint" style="margin:0 0 14px">Apps Script ची Web app URL आणि email वर आलेला पासकोड इथे paste करा. हे फक्त या फोनवर साठवले जाते.</p>
-      <div class="line-in" style="margin-bottom:10px"><input id="apiIn" placeholder="Web app URL (…/exec)" autocomplete="off" autocapitalize="off" spellcheck="false" aria-label="Web app URL"></div>
-      <div class="line-in" style="margin-bottom:14px"><input id="keyIn" type="password" placeholder="पासकोड" autocomplete="off" autocapitalize="off" spellcheck="false" aria-label="पासकोड"></div>
-      <button class="btn wide" id="authBtn">जोडा</button>
-      <p class="hint" id="authErr" style="color:var(--bad)" hidden></p>
-    </div>
-  </div>
-  <div id="error" class="screen" role="alert">
-    <div class="card err"><p id="errMsg">लोड करता आले नाही.</p><button class="btn" id="retryBtn">पुन्हा प्रयत्न करा</button></div>
-  </div>
-
-  <!-- आज -->
-  <main class="screen" id="s-today">
-    <div class="card hero">
-      <small>आजचा खर्च</small>
-      <div class="big" id="todaySpent">₹0</div>
-      <div class="bar"><i id="budgetBar" style="width:0"></i></div>
-      <div class="row"><span id="monthSpent"></span><span id="budgetLeft"></span></div>
-    </div>
-    <div class="quick" style="margin-top:12px">
-      <button data-open="spend"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M6 4h12M6 9h12M9 4c5 0 6 5 0 5l7 11"/></svg>खर्च लिहा</button>
-      <button data-open="remind"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 8a6 6 0 1 0-12 0c0 7-3 8-3 8h18s-3-1-3-8M10 21a2 2 0 0 0 4 0"/></svg>आठवण ठेवा</button>
-    </div>
-    <h2 class="t">आजच्या आठवणी</h2>
-    <div class="card" style="padding:6px 16px"><div class="list" id="todayRem"></div></div>
-    <h2 class="t">आजचा खर्च</h2>
-    <div class="card" style="padding:6px 16px"><div class="list" id="todayExp"></div></div>
-  </main>
-
-  <!-- खर्च -->
-  <main class="screen" id="s-spend">
-    <div class="card hero">
-      <small id="mLabel">या महिन्याचा खर्च</small>
-      <div class="big" id="mTotal">₹0</div>
-      <div class="bar"><i id="mBar" style="width:0"></i></div>
-      <div class="row"><span id="mBudget"></span><span id="mLeft"></span></div>
-    </div>
-    <h2 class="t">कशावर गेले</h2>
-    <div class="card"><div class="cats" id="cats"></div></div>
-    <h2 class="t">नोंदी</h2>
-    <div class="card" style="padding:6px 16px"><div class="list" id="allExp"></div></div>
-  </main>
-
-  <!-- आठवणी -->
-  <main class="screen" id="s-remind">
-    <h2 class="t" style="margin-top:8px">नवी आठवण</h2>
-    <form class="line-in" id="qForm" autocomplete="off">
-      <input id="qIn" placeholder="उदा. वीज बिल उद्या" aria-label="आठवण लिहा" maxlength="120">
-      <button class="btn" type="submit">जोडा</button>
-    </form>
-    <p class="hint">“उद्या”, “आज”, “4 वाजता” असे लिहिले तर तारीख आणि वेळ आपोआप ठरते. वेळ दिली तरच email येतो.</p>
-    <h2 class="t">येणाऱ्या</h2>
-    <div class="card" style="padding:6px 16px"><div class="list" id="remList"></div></div>
-  </main>
-
-  <button class="fab" id="fab" aria-label="नवी नोंद" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg></button>
-  <nav class="tabs" aria-label="मुख्य">
-    <button class="on" data-tab="today"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 11l8-7 8 7v9a1 1 0 0 1-1 1h-4v-6H9v6H5a1 1 0 0 1-1-1z"/></svg>आज</button>
-    <button data-tab="spend"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="6" width="18" height="13" rx="3"/><path d="M3 10h18M16 15h2"/></svg>खर्च</button>
-    <button data-tab="remind"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 8a6 6 0 1 0-12 0c0 7-3 8-3 8h18s-3-1-3-8M10 21a2 2 0 0 0 4 0"/></svg>आठवणी</button>
-  </nav>
+<div class="app">
+  <section class="screen on" id="s-today">
+    <div class="top"><div><h1>आज</h1><div class="sub" id="today-sub"></div></div><button class="add" data-add="once" aria-label="नवीन काम"></button></div>
+    <main id="today"></main>
+  </section>
+  <section class="screen" id="s-plan">
+    <div class="top"><div><h1>सर्व कामे</h1><div class="sub">कधी कोणते काम करायचे</div></div><button class="add" data-add="plan" aria-label="नवीन काम"></button></div>
+    <main><div class="seg" id="seg"></div><div id="plan"></div></main>
+  </section>
+  <section class="screen" id="s-log">
+    <div class="top"><div><h1>नोंद</h1><div class="sub">पूर्ण झालेल्या कामांची यादी</div></div></div>
+    <main><div id="stats"></div><input class="search" id="q" type="search" placeholder="शोधा" aria-label="शोधा"><div id="log"></div></main>
+  </section>
 </div>
-
-<div class="scrim" id="scrim"></div>
-<div class="sheet" id="sheet" role="dialog" aria-modal="true" aria-label="नवी नोंद">
-  <div class="grab"></div>
-  <div class="seg" id="seg"><button class="on" data-mode="spend">खर्च</button><button data-mode="remind">आठवण</button></div>
-  <div id="m-spend">
-    <div class="amount"><span>₹</span><b id="amtShow">0</b></div>
-    <div class="chips" id="catChips"></div>
-    <div class="chips" id="payChips"></div>
-    <input class="note-in" id="noteIn" placeholder="टीप (ऐच्छिक)" maxlength="200" autocomplete="off">
-    <div class="pad" id="pad"></div>
-    <button class="btn wide" id="saveExp">खर्च सेव्ह करा</button>
-  </div>
-  <div id="m-remind" hidden>
-    <div class="line-in" style="margin-top:4px"><input id="rIn" placeholder="काय आठवण ठेवायची?" aria-label="आठवण" maxlength="120" autocomplete="off"></div>
-    <p class="hint">उदा. “डॉक्टर उद्या 4 वाजता” किंवा “वीज बिल”</p>
-    <div class="chips" style="margin-top:14px" id="repChips"></div>
-    <button class="btn wide" id="saveRem" style="margin-top:8px">आठवण सेव्ह करा</button>
-  </div>
-  <div id="m-budget" hidden>
-    <p class="hint" style="margin:6px 0 12px">या महिन्यासाठी (आणि पुढच्या सर्वांसाठी) बजेट ₹ मध्ये.</p>
-    <div class="line-in"><input id="bIn" type="number" inputmode="numeric" min="0" placeholder="उदा. 12000" aria-label="मासिक बजेट"></div>
-    <button class="btn wide" id="saveBudget" style="margin-top:14px">बजेट सेव्ह करा</button>
-  </div>
-</div>
-<div class="toast" id="toast"><span id="toastMsg"></span><button id="undoBtn" hidden>पूर्ववत</button></div>
+<div class="tabs"><nav id="nav"></nav></div>
 
 <script>
+(function(){
+'use strict';
+var KEY='lifeos.work.v1';
+var MON=['जानेवारी','फेब्रुवारी','मार्च','एप्रिल','मे','जून','जुलै','ऑगस्ट','सप्टेंबर','ऑक्टोबर','नोव्हेंबर','डिसेंबर'];
+var WD=['रविवार','सोमवार','मंगळवार','बुधवार','गुरुवार','शुक्रवार','शनिवार'];
+var WDS=['रवि','सोम','मंगळ','बुध','गुरु','शुक्र','शनि'];
+var WORDER=[1,2,3,4,5,6,0];
+var FREQ=[['daily','रोज'],['weekly','आठवडा'],['monthly','महिना'],['yearly','वर्ष'],['once','एकदा']];
+var ICON={
+  plus:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>',
+  check:'<svg viewBox="0 0 24 24" fill="none" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>',
+  today:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3.5" y="5" width="17" height="15.5" rx="3"/><path d="M3.5 10h17M8 3v4M16 3v4M8.5 15l2.5 2.5 4.5-5"/></svg>',
+  plan:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M9 6h11M9 12h11M9 18h11"/><circle cx="4.5" cy="6" r="1"/><circle cx="4.5" cy="12" r="1"/><circle cx="4.5" cy="18" r="1"/></svg>',
+  log:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M6 3.5h9l4 4V20a1 1 0 0 1-1 1H6a1 1 0 0 1-1-1V4.5a1 1 0 0 1 1-1z"/><path d="M14.5 3.5V8H19M8.5 13h7M8.5 17h5"/></svg>'
+};
 
-(function () {
-  'use strict';
-  var CAT_ICON = { 'खाणे': '🍽', 'प्रवास': '🚌', 'खरेदी': '🛍', 'बिले': '🧾', 'आरोग्य': '💊', 'इतर': '•' };
-  var DAYS = ['रविवार', 'सोमवार', 'मंगळवार', 'बुधवार', 'गुरुवार', 'शुक्रवार', 'शनिवार'];
-  var MONTHS = ['जानेवारी', 'फेब्रुवारी', 'मार्च', 'एप्रिल', 'मे', 'जून', 'जुलै', 'ऑगस्ट', 'सप्टेंबर', 'ऑक्टोबर', 'नोव्हेंबर', 'डिसेंबर'];
+/* ---------- data ---------- */
+var S=load(), tab='today', seg='daily', query='';
+function load(){try{var j=JSON.parse(localStorage.getItem(KEY));if(j&&j.tasks&&j.log)return j}catch(e){}return{tasks:[],log:[]}}
+function save(){try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){toast('साठवता आले नाही')}}
+function uid(){return Date.now().toString(36)+Math.random().toString(36).slice(2,7)}
 
-  var S = { ready: false, today: '', budget: 0, exp: [], rem: [], cats: [], pays: [], reps: [], loadedAt: 0 };
-  var tmpN = 0;
-  function $(id) { return document.getElementById(id); }
-  function esc(s) { return String(s).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
-  function inr(n) { return '₹' + Math.round(n).toLocaleString('en-IN'); }
-  function dmy(s) { var p = s.split('-'); return p[2] + '-' + p[1] + '-' + p[0]; }
-  function addDays(iso, n) {
-    var d = new Date(Date.UTC(+iso.slice(0, 4), +iso.slice(5, 7) - 1, +iso.slice(8, 10) + n));
-    return d.toISOString().slice(0, 10);
-  }
-  function weekday(iso) { return DAYS[new Date(Date.UTC(+iso.slice(0, 4), +iso.slice(5, 7) - 1, +iso.slice(8, 10))).getUTCDay()]; }
-  function rid() {
-    var a = new Uint8Array(12);
-    (window.crypto || window.msCrypto).getRandomValues(a);
-    return Array.prototype.map.call(a, function (b) { return ('0' + b.toString(16)).slice(-2); }).join('');
-  }
-  function dayLabel(s) {
-    if (s === S.today) return 'आज';
-    if (s === addDays(S.today, 1)) return 'उद्या';
-    if (s === addDays(S.today, -1)) return 'काल';
-    return weekday(s).slice(0, 3) + ', ' + dmy(s);
-  }
+/* ---------- dates ---------- */
+function p2(n){return n<10?'0'+n:''+n}
+function iso(d){return d.getFullYear()+'-'+p2(d.getMonth()+1)+'-'+p2(d.getDate())}
+function parse(s){var a=s.split('-');return new Date(+a[0],+a[1]-1,+a[2])}
+function daysIn(y,m){return new Date(y,m+1,0).getDate()}
+function md(n){return String(n).replace(/\d/g,function(c){return '०१२३४५६७८९'[+c]})}
+function addDays(d,n){var x=new Date(d.getFullYear(),d.getMonth(),d.getDate()+n);return x}
+function fmt(s){var d=parse(s);return md(d.getDate())+' '+MON[d.getMonth()]+' '+md(d.getFullYear())}
+function fmtLong(s){var d=parse(s);return WD[d.getDay()]+', '+md(d.getDate())+' '+MON[d.getMonth()]}
+function now(){var d=new Date();return new Date(d.getFullYear(),d.getMonth(),d.getDate())}
+function rel(s){var t=iso(now());if(s===t)return 'आज';if(s===iso(addDays(now(),-1)))return 'काल';if(s===iso(addDays(now(),1)))return 'उद्या';return fmtLong(s)}
 
-  // ---------- सर्व्हरशी संवाद ----------
-  var LS = {
-    get: function (k) { try { return localStorage.getItem(k); } catch (e) { return null; } },
-    set: function (k, v) { try { localStorage.setItem(k, v); } catch (e) {} },
-    del: function (k) { try { localStorage.removeItem(k); } catch (e) {} }
+/* ---------- logic ---------- */
+function occurs(t,d){
+  var s=iso(d);
+  if(t.f==='once')return t.date===s;
+  if(t.start&&s<t.start)return false;
+  if(t.f==='daily')return true;
+  if(t.f==='weekly')return (t.wds||[]).indexOf(d.getDay())>=0;
+  var last=daysIn(d.getFullYear(),d.getMonth());
+  if(t.f==='monthly')return d.getDate()===Math.min(t.dom,last);
+  if(t.f==='yearly')return d.getMonth()===t.m&&d.getDate()===Math.min(t.dom,last);
+  return false;
+}
+function doneMap(){var m={};S.log.forEach(function(e){m[e.t+'|'+e.d]=1});return m}
+function sched(t){
+  if(t.f==='daily')return 'रोज';
+  if(t.f==='weekly'){var w=WORDER.filter(function(x){return t.wds.indexOf(x)>=0});return w.length===7?'रोज':'दर '+w.map(function(x){return WDS[x]}).join(', ')}
+  if(t.f==='monthly')return 'दर महिन्याच्या '+md(t.dom)+' तारखेला';
+  if(t.f==='yearly')return 'दर वर्षी '+md(t.dom)+' '+MON[t.m];
+  return fmt(t.date);
+}
+function toggle(t,s){
+  var i=-1;S.log.forEach(function(e,k){if(e.t===t.id&&e.d===s)i=k});
+  if(i>=0)S.log.splice(i,1);else S.log.push({t:t.id,d:s,n:t.title,ts:Date.now()});
+  save();render();
+}
+
+/* ---------- dom helpers ---------- */
+function h(tag,p){
+  var e=document.createElement(tag);p=p||{};
+  for(var k in p){
+    if(k==='class')e.className=p[k];
+    else if(k==='text')e.textContent=p[k];
+    else if(k==='html')e.innerHTML=p[k];
+    else if(k.slice(0,2)==='on')e[k]=p[k];
+    else e.setAttribute(k,p[k]);
+  }
+  for(var i=2;i<arguments.length;i++){var c=arguments[i];if(c==null)continue;e.appendChild(typeof c==='string'?document.createTextNode(c):c)}
+  return e;
+}
+function toast(m){var t=h('div',{class:'toast',text:m});document.body.appendChild(t);setTimeout(function(){t.remove()},2200)}
+
+function taskRow(t,dateIso,done,sub,subCls){
+  var r=h('div',{class:'row'+(done?' done':'')},
+    h('button',{class:'chk',html:ICON.check,'aria-label':done?'पूर्ण काढा':'पूर्ण करा',onclick:function(){toggle(t,dateIso)}}),
+    h('button',{class:'txt',onclick:function(){openSheet(t)}},
+      h('div',{class:'t',text:t.title}),
+      sub?h('div',{class:'s'+(subCls?' '+subCls:''),text:sub}):null));
+  return r;
+}
+function plainRow(t,sub,right){
+  return h('div',{class:'row plain'},
+    h('button',{class:'txt',onclick:function(){openSheet(t)}},
+      h('div',{class:'t',text:t.title}),
+      h('div',{class:'s',text:sub||''})),
+    right||h('span',{class:'chev',text:'›'}));
+}
+function group(title,rows,cls){
+  var l=h('div',{class:'list'});
+  [].concat(rows).forEach(function(r){l.appendChild(r)});
+  return h('div',{class:'group'},h('div',{class:'gh'+(cls?' '+cls:'')},h('span',{text:title})),l);
+}
+function empty(big,msg,btn){
+  var e=h('div',{class:'empty'},h('div',{class:'big',text:big}),h('p',{text:msg}));
+  if(btn)e.appendChild(h('button',{class:'btn',text:btn[0],onclick:btn[1]}));
+  return e;
+}
+
+/* ---------- screens ---------- */
+function renderToday(){
+  var el=document.getElementById('today');el.textContent='';
+  var td=now(),ts=iso(td),dm=doneMap();
+  document.getElementById('today-sub').textContent=fmtLong(ts)+' '+md(td.getFullYear());
+  var over=S.tasks.filter(function(t){return t.f==='once'&&t.date<ts&&!dm[t.id+'|'+t.date]}).sort(function(a,b){return a.date<b.date?-1:1});
+  var list=S.tasks.filter(function(t){return occurs(t,td)});
+  var dn=list.filter(function(t){return dm[t.id+'|'+ts]}).length;
+  if(!S.tasks.length){el.appendChild(empty('🗒️','अजून कोणतेही काम नाही.\nरोजचे, आठवड्याचे, महिन्याचे किंवा वर्षाचे काम नोंदवा.',['पहिले काम जोडा',function(){openSheet(null,'daily')}]));el.firstChild.querySelector('p').style.whiteSpace='pre-line';return}
+  if(list.length){
+    var pc=Math.round(dn*100/list.length);
+    el.appendChild(h('div',{class:'prog'},
+      h('div',{class:'n'},h('span',{text:dn===list.length?'आजची सर्व कामे पूर्ण 🎉':'आजची प्रगती'}),h('span',{},h('b',{text:md(dn)}),' / '+md(list.length))),
+      h('div',{class:'bar'},h('i',{style:'width:'+pc+'%'}))));
+  }
+  if(over.length)el.appendChild(group('उशीर झालेली ('+md(over.length)+')',over.map(function(t){return taskRow(t,t.date,false,fmt(t.date)+' पर्यंत','bad')}),'bad'));
+  if(list.length){
+    list.sort(function(a,b){return (!!dm[a.id+'|'+ts])-(!!dm[b.id+'|'+ts])});
+    el.appendChild(group('आज',list.map(function(t){return taskRow(t,ts,!!dm[t.id+'|'+ts],t.f==='once'?(t.note||''):sched(t)+(t.note?' · '+t.note:''))})));
+  }else if(!over.length){
+    el.appendChild(h('div',{class:'group'},h('div',{class:'list'},empty('☀️','आज कोणतेही काम नाही.'))));
+  }
+  var up=[];
+  for(var i=1;i<=7;i++){var d=addDays(td,i),s=iso(d);S.tasks.forEach(function(t){if(t.f!=='daily'&&occurs(t,d))up.push({t:t,s:s})})}
+  if(up.length)el.appendChild(group('पुढील ७ दिवस',up.map(function(u){return plainRow(u.t,u.s===iso(addDays(td,1))?'उद्या':fmtLong(u.s),h('span',{class:'tag',text:md(parse(u.s).getDate())+' '+MON[parse(u.s).getMonth()].slice(0,3)}))})));
+}
+
+function renderPlan(){
+  var sg=document.getElementById('seg');sg.textContent='';
+  FREQ.forEach(function(f){sg.appendChild(h('button',{class:seg===f[0]?'on':'',text:f[1],onclick:function(){seg=f[0];renderPlan()}}))});
+  var el=document.getElementById('plan');el.textContent='';
+  var items=S.tasks.filter(function(t){return t.f===seg});
+  if(!items.length){var lab=FREQ.filter(function(f){return f[0]===seg})[0][1];el.appendChild(empty('📋','"'+lab+'" ची कामे अजून नाहीत.',['काम जोडा',function(){openSheet(null,seg)}]));return}
+  var dm=doneMap();
+  if(seg==='daily'){
+    el.appendChild(group('रोज करायची कामे',items.map(function(t){return plainRow(t,t.note||'')})));
+  }else if(seg==='weekly'){
+    WORDER.forEach(function(w){var g=items.filter(function(t){return t.wds.indexOf(w)>=0});if(g.length)el.appendChild(group(WD[w],g.map(function(t){return plainRow(t,t.note||sched(t))})))});
+  }else if(seg==='monthly'){
+    var ds=[];items.forEach(function(t){if(ds.indexOf(t.dom)<0)ds.push(t.dom)});ds.sort(function(a,b){return a-b});
+    ds.forEach(function(d){el.appendChild(group(md(d)+' तारीख'+(d>28?' (महिन्यात नसेल तर शेवटचा दिवस)':''),items.filter(function(t){return t.dom===d}).map(function(t){return plainRow(t,t.note||'')})))});
+  }else if(seg==='yearly'){
+    for(var m=0;m<12;m++){var g=items.filter(function(t){return t.m===m}).sort(function(a,b){return a.dom-b.dom});if(g.length)el.appendChild(group(MON[m],g.map(function(t){return plainRow(t,md(t.dom)+' '+MON[m]+(t.note?' · '+t.note:''))})))}
+  }else{
+    var pend=items.filter(function(t){return !dm[t.id+'|'+t.date]}).sort(function(a,b){return a.date<b.date?-1:1});
+    var fin=items.filter(function(t){return dm[t.id+'|'+t.date]}).sort(function(a,b){return a.date<b.date?1:-1});
+    var ts=iso(now());
+    if(pend.length)el.appendChild(group('बाकी',pend.map(function(t){return plainRow(t,fmt(t.date)+(t.date<ts?' · उशीर':'')+(t.note?' · '+t.note:''))})));
+    if(fin.length)el.appendChild(group('पूर्ण',fin.map(function(t){return plainRow(t,fmt(t.date))})));
+  }
+}
+
+function renderLog(){
+  var st=document.getElementById('stats');st.textContent='';
+  var td=now(),ym=iso(td).slice(0,7),y=iso(td).slice(0,4);
+  var cm=S.log.filter(function(e){return e.d.slice(0,7)===ym}).length,cy=S.log.filter(function(e){return e.d.slice(0,4)===y}).length;
+  st.appendChild(h('div',{class:'stats'},
+    h('div',{class:'stat'},h('b',{text:md(cm)}),h('span',{text:'या महिन्यात पूर्ण'})),
+    h('div',{class:'stat'},h('b',{text:md(cy)}),h('span',{text:'या वर्षात पूर्ण'}))));
+  var el=document.getElementById('log');el.textContent='';
+  var q=query.trim().toLowerCase();
+  var rows=S.log.filter(function(e){return !q||e.n.toLowerCase().indexOf(q)>=0}).sort(function(a,b){return a.d===b.d?b.ts-a.ts:(a.d<b.d?1:-1)});
+  if(!rows.length)el.appendChild(empty('🗂️',q?'काही सापडले नाही.':'अजून एकही काम पूर्ण झालेले नाही.\nकाम पूर्ण केले की येथे नोंद होईल.'));
+  var shown=rows.slice(0,400),i=0;
+  while(i<shown.length){
+    var d=shown[i].d,g=[];
+    while(i<shown.length&&shown[i].d===d){g.push(shown[i]);i++}
+    el.appendChild(group(rel(d)+(rel(d)===fmtLong(d)?'':' · '+fmtLong(d)),g.map(function(e){
+      var tm=new Date(e.ts);
+      return h('div',{class:'row plain'},
+        h('button',{class:'txt',onclick:function(){if(confirm('ही नोंद काढायची?')){S.log=S.log.filter(function(x){return x!==e});save();render()}}},
+          h('div',{class:'t',text:e.n}),
+          h('div',{class:'s',text:'पूर्ण: '+md(((tm.getHours()+11)%12)+1)+':'+md(p2(tm.getMinutes()))+(tm.getHours()<12?' स.':' दु./सं.')})),
+        h('span',{class:'tag',text:'✓'}));
+    })));
+  }
+  if(rows.length>400)el.appendChild(h('div',{class:'note',text:'फक्त नवीन ४०० नोंदी दाखवल्या; शोधून जुन्या पहा.'}));
+  var ft=h('div',{class:'foot'},
+    h('button',{class:'btn ghost block',text:'बॅकअप घ्या (फाइल)',onclick:backup}),
+    h('button',{class:'btn ghost block',text:'बॅकअप परत आणा',onclick:function(){document.getElementById('restore').click()}}),
+    h('div',{class:'note',text:'माहिती फक्त या फोनमध्ये साठवली आहे. फोन बदलण्यापूर्वी बॅकअप घ्या.'}),
+    h('input',{type:'file',id:'restore',accept:'application/json,.json',style:'display:none',onchange:restore}));
+  el.appendChild(ft);
+}
+
+function render(){
+  document.querySelectorAll('.screen').forEach(function(s){s.classList.toggle('on',s.id==='s-'+tab)});
+  document.querySelectorAll('#nav button').forEach(function(b){b.classList.toggle('on',b.dataset.tab===tab)});
+  if(tab==='today')renderToday();else if(tab==='plan')renderPlan();else renderLog();
+}
+
+/* ---------- backup ---------- */
+function backup(){
+  var txt=JSON.stringify(S),name='lifeos-backup-'+iso(now())+'.json';
+  try{
+    var f=new File([txt],name,{type:'application/json'});
+    if(navigator.canShare&&navigator.canShare({files:[f]})){navigator.share({files:[f],title:'LifeOS बॅकअप'}).catch(function(){});return}
+  }catch(e){}
+  var a=h('a',{href:URL.createObjectURL(new Blob([txt],{type:'application/json'})),download:name});
+  document.body.appendChild(a);a.click();a.remove();toast('बॅकअप फाइल तयार');
+}
+function restore(ev){
+  var f=ev.target.files[0];if(!f)return;
+  var r=new FileReader();
+  r.onload=function(){
+    try{var j=JSON.parse(r.result);if(!j.tasks||!j.log)throw 0;
+      if(!confirm('सध्याची माहिती बदलून या फाइलमधील माहिती घ्यायची?'))return;
+      S={tasks:j.tasks,log:j.log};save();render();toast('बॅकअप परत आला')}
+    catch(e){toast('ही फाइल बरोबर नाही')}
   };
-  function apiUrl() { return LS.get('lifeos-api') || (window.LIFEOS_API || ''); }
-  function authError() { var e = new Error('पासकोड चुकीचा आहे. पुन्हा जोडा.'); e.auth = true; return e; }
-  function call(name, args) {
-    var url = apiUrl(), key = LS.get('lifeos-key');
-    if (!url || !key) return Promise.reject(authError());
-    return fetch(url, { method: 'POST', redirect: 'follow', headers: { 'Content-Type': 'text/plain;charset=utf-8' },
-      body: JSON.stringify({ k: key, fn: name, args: args || [] }) })
-      .then(function (r) { return r.text(); })
-      .then(function (t) {
-        var res; try { res = JSON.parse(t); } catch (e) { throw new Error('सर्व्हरचे उत्तर समजले नाही. Web app URL तपासा.'); }
-        if (res && res.ok) return res.data;
-        if (res && /^AUTH:/.test(res.error || '')) throw authError();
-        throw new Error((res && res.error) || 'काहीतरी चुकले.');
-      }, function () { throw new Error('सर्व्हरशी संपर्क होत नाही. इंटरनेट तपासा आणि पुन्हा प्रयत्न करा.'); });
-  }
+  r.readAsText(f);
+}
 
-  // ---------- toast ----------
-  var tt, undoFn = null;
-  function toast(msg, undo) {
-    $('toastMsg').textContent = msg;
-    undoFn = undo || null;
-    $('undoBtn').hidden = !undo;
-    $('toast').classList.add('on');
-    clearTimeout(tt);
-    tt = setTimeout(function () { $('toast').classList.remove('on'); }, 4500);
-  }
-  $('undoBtn').onclick = function () {
-    var f = undoFn; undoFn = null; $('toast').classList.remove('on');
-    if (f) f();
-  };
-
-  // ---------- दाखवणे ----------
-  function expRow(e, full) {
-    var tmp = e.pending ? ' pending' : '';
-    return '<div class="item' + tmp + '"><div class="dot">' + (CAT_ICON[e.cat] || '•') + '</div><div class="main"><b>' +
-      esc(e.note || e.cat) + '</b><span>' + esc(e.cat) + ' · ' + esc(e.pay) + (full ? ' · ' + dayLabel(e.date) : '') +
-      '</span></div><div class="amt">' + inr(e.amt) + '</div>' +
-      (full && !e.pending ? '<button class="row-del" data-del="' + esc(e.id) + '" aria-label="हटवा"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 7h16M10 11v6M14 11v6M6 7l1 13h10l1-13M9 7V4h6v3"/></svg></button>' : '') + '</div>';
-  }
-  function remRow(r) {
-    var when = dayLabel(r.date) + (r.time ? ', ' + r.time : '');
-    var over = r.date < S.today && !r.done;
-    return '<div class="item' + (r.done ? ' done' : '') + (r.pending ? ' pending' : '') + '"><button class="chk" data-chk="' + esc(r.id) +
-      '" aria-label="पूर्ण"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12l5 5 9-10"/></svg></button><div class="main"><b>' +
-      esc(r.title) + '</b><span>' + esc(when) + '</span></div>' +
-      (over ? '<span class="pill warn">थकीत</span>' : (r.rep ? '<span class="pill">' + esc(r.rep) + '</span>' : '')) +
-      (full(r) ? '<button class="row-del" data-delrem="' + esc(r.id) + '" aria-label="हटवा"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 7h16M10 11v6M14 11v6M6 7l1 13h10l1-13M9 7V4h6v3"/></svg></button>' : '') + '</div>';
-  }
-  function full(r) { return !r.pending && document.getElementById('s-remind').classList.contains('on'); }
-  function sum(a) { return a.reduce(function (s, e) { return s + e.amt; }, 0); }
-
-  function render() {
-    if (!S.ready) return;
-    clearTimeout(S.cw); S.cw = setTimeout(function () { try { LS.set('lifeos-cache', JSON.stringify({ today: S.today, budget: S.budget, exp: S.exp.filter(function (x) { return !x.pending; }), rem: S.rem.filter(function (x) { return !x.pending; }), cats: S.cats, pays: S.pays, reps: S.reps })); } catch (e) {} }, 800);
-    var d = S.today;
-    $('hdDate').textContent = weekday(d) + ', ' + dmy(d);
-    var today = S.exp.filter(function (e) { return e.date === d; });
-    var mt = sum(S.exp), B = S.budget, pct = B ? Math.min(100, mt / B * 100) : 0;
-    $('todaySpent').textContent = inr(sum(today));
-    $('monthSpent').textContent = inr(mt) + ' या महिन्यात';
-    var leftTxt = B ? (B - mt >= 0 ? inr(B - mt) + ' शिल्लक' : inr(mt - B) + ' जास्त') : '';
-    $('budgetLeft').innerHTML = B ? esc(leftTxt) : '<button class="link" data-budget="1">बजेट ठरवा</button>';
-    $('budgetBar').style.width = pct + '%';
-    $('mLabel').textContent = MONTHS[+d.slice(5, 7) - 1] + ' ' + d.slice(0, 4) + ' चा खर्च';
-    $('mTotal').textContent = inr(mt);
-    $('mBar').style.width = pct + '%';
-    $('mBudget').innerHTML = B ? '<button class="link" data-budget="1">बजेट ' + inr(B) + '</button>' : '<button class="link" data-budget="1">बजेट ठरवा</button>';
-    $('mLeft').textContent = leftTxt;
-
-    var todayRem = S.rem.filter(function (r) { return r.date === d || (r.date < d && !r.done); })
-      .sort(function (a, b) { return (a.done - b.done) || ((a.date + (a.time || '99')) < (b.date + (b.time || '99')) ? -1 : 1); });
-    $('todayRem').innerHTML = todayRem.length ? todayRem.map(remRow).join('') : '<div class="empty">आज काहीही बाकी नाही. छान!</div>';
-    $('todayExp').innerHTML = today.length ? today.map(function (e) { return expRow(e, false); }).join('') : '<div class="empty">आज अजून खर्च नाही. खालच्या + ने पहिली नोंद करा.</div>';
-
-    var by = {};
-    S.exp.forEach(function (e) { by[e.cat] = (by[e.cat] || 0) + e.amt; });
-    var keys = Object.keys(by).sort(function (a, b) { return by[b] - by[a]; });
-    $('cats').innerHTML = keys.length ? keys.map(function (k) {
-      return '<div class="cat"><div class="h"><b>' + esc(k) + '</b><span class="amt">' + inr(by[k]) + '</span></div><div class="tr"><i style="width:' + (by[k] / by[keys[0]] * 100) + '%"></i></div></div>';
-    }).join('') : '<div class="empty">या महिन्यात खर्च नाही.</div>';
-    var sorted = S.exp.slice().sort(function (a, b) { return a.date < b.date ? 1 : a.date > b.date ? -1 : 0; });
-    $('allExp').innerHTML = sorted.length ? sorted.map(function (e) { return expRow(e, true); }).join('') : '<div class="empty">नोंदी नाहीत. + दाबून पहिली नोंद करा.</div>';
-
-    var up = S.rem.slice().sort(function (a, b) { return (a.done - b.done) || ((a.date + (a.time || '99')) < (b.date + (b.time || '99')) ? -1 : 1); });
-    $('remList').innerHTML = up.length ? up.map(remRow).join('') : '<div class="empty">आठवणी नाहीत. वर लिहून पहिली जोडा.</div>';
-  }
-
-  // ---------- सुरुवात ----------
-  function show(id) {
-    ['loading', 'error', 'auth'].forEach(function (k) { $(k).classList.toggle('on', k === id); });
-  }
-  function applyBoot(d) {
-    S.today = d.today; S.budget = d.budget; S.exp = d.exp; S.rem = d.rem; S.cats = d.cats; S.pays = d.pays; S.reps = d.reps;
-    S.ready = true; S.loadedAt = Date.now(); document.body.classList.add('ready');
-    if (!S.catSel) { S.catSel = S.cats[0]; S.paySel = S.pays[0]; }
-    show('none'); $('fab').hidden = false;
-    tab(S.tab || 'today');
-    render(); chips();
-  }
-  function needAuth(msg) {
-    S.ready = false; document.body.classList.remove('ready'); $('fab').hidden = true;
-    ['s-today', 's-spend', 's-remind'].forEach(function (k) { $(k).classList.remove('on'); });
-    $('apiIn').value = apiUrl(); $('keyIn').value = '';
-    $('authErr').hidden = !msg; $('authErr').textContent = msg || '';
-    show('auth');
-  }
-  function load(silent) {
-    if (!apiUrl() || !LS.get('lifeos-key')) { needAuth(''); return Promise.resolve(); }
-    if (!silent) {
-      var cached = null;
-      try { cached = JSON.parse(LS.get('lifeos-cache') || 'null'); } catch (e) {}
-      if (cached && cached.today) { applyBoot(cached); } // जुनी प्रत लगेच दाखवा, मग ताजी आणा
-      else { S.ready = false; $('fab').hidden = true; ['s-today', 's-spend', 's-remind'].forEach(function (k) { $(k).classList.remove('on'); }); show('loading'); }
+/* ---------- add / edit sheet ---------- */
+function openSheet(task,defF){
+  var td=now(),isNew=!task;
+  var t=task?JSON.parse(JSON.stringify(task)):{id:uid(),title:'',f:defF==='plan'?seg:(defF||'once'),wds:[td.getDay()],dom:td.getDate(),m:td.getMonth(),date:iso(td),start:iso(td),note:''};
+  var bg=h('div',{class:'bg',onclick:close}),sh=h('div',{class:'sheet',role:'dialog','aria-modal':'true'});
+  document.body.appendChild(bg);document.body.appendChild(sh);
+  document.body.style.overflow='hidden';
+  function close(){bg.remove();sh.remove();document.body.style.overflow=''}
+  function draw(){
+    sh.textContent='';
+    sh.appendChild(h('div',{class:'sh'},
+      h('button',{class:'l',text:'रद्द',onclick:close}),
+      h('b',{text:isNew?'नवीन काम':'काम बदला'}),
+      h('button',{class:'r',text:'जतन',onclick:commit})));
+    var b=h('div',{class:'sb'});
+    var ti=h('input',{type:'text',placeholder:'काम काय आहे?',value:t.title,maxlength:'120',autocomplete:'off',oninput:function(){t.title=ti.value}});
+    b.appendChild(h('div',{class:'field'},ti));
+    b.appendChild(h('div',{class:'lab',text:'किती वेळा?'}));
+    var sg=h('div',{class:'seg',style:'margin:0'});
+    FREQ.forEach(function(f){sg.appendChild(h('button',{class:t.f===f[0]?'on':'',text:f[1],onclick:function(){t.f=f[0];draw()}}))});
+    b.appendChild(sg);
+    if(t.f==='weekly'){
+      b.appendChild(h('div',{class:'lab',text:'कोणत्या वारी?'}));
+      var ch=h('div',{class:'field chips'});
+      WORDER.forEach(function(w){var on=t.wds.indexOf(w)>=0;ch.appendChild(h('button',{class:'chip'+(on?' on':''),text:WDS[w],onclick:function(){var i=t.wds.indexOf(w);if(i>=0)t.wds.splice(i,1);else t.wds.push(w);draw()}}))});
+      b.appendChild(ch);
+    }else if(t.f==='monthly'){
+      b.appendChild(h('div',{class:'lab',text:'महिन्याची तारीख'}));
+      b.appendChild(h('div',{class:'field'},daySel(t.dom,function(v){t.dom=v})));
+      b.appendChild(h('div',{class:'hint',text:'२९, ३० किंवा ३१ निवडल्यास, त्या तारखेला महिना नसेल तर शेवटच्या दिवशी दिसेल.'}));
+    }else if(t.f==='yearly'){
+      b.appendChild(h('div',{class:'lab',text:'वर्षातील तारीख'}));
+      var ms=h('select',{'aria-label':'महिना'});MON.forEach(function(n,i){var o=h('option',{value:i,text:n});if(i===t.m)o.selected=true;ms.appendChild(o)});
+      ms.onchange=function(){t.m=+ms.value};
+      b.appendChild(h('div',{class:'field pair'},h('div',{},ms),h('div',{},daySel(t.dom,function(v){t.dom=v}))));
+    }else if(t.f==='once'){
+      b.appendChild(h('div',{class:'lab',text:'कोणत्या तारखेला?'}));
+      var di=h('input',{type:'date',value:t.date,'aria-label':'तारीख',onchange:function(){if(di.value)t.date=di.value}});
+      b.appendChild(h('div',{class:'field'},di));
+    }else{
+      b.appendChild(h('div',{class:'hint',text:'हे काम दररोज "आज" मध्ये दिसेल.'}));
     }
-    return call('getBootstrap').then(function (d) {
-      LS.set('lifeos-cache', JSON.stringify(d));
-      applyBoot(d);
-    }).catch(function (e) {
-      if (e.auth) { LS.del('lifeos-cache'); needAuth(e.message); return; }
-      if (silent || S.ready) { if (!silent) toast('जुनी माहिती दिसत आहे. ' + e.message); return; }
-      $('errMsg').textContent = e.message;
-      show('error');
-    });
+    b.appendChild(h('div',{class:'lab',text:'टिप (ऐच्छिक)'}));
+    var no=h('textarea',{placeholder:'थोडक्यात माहिती',maxlength:'300',oninput:function(){t.note=no.value}});no.value=t.note||'';
+    b.appendChild(h('div',{class:'field'},no));
+    b.appendChild(h('button',{class:'btn block',text:'जतन करा',onclick:commit}));
+    if(!isNew)b.appendChild(h('button',{class:'btn danger block',text:'हे काम काढा',onclick:function(){
+      if(confirm('हे काम काढायचे? पूर्ण झालेली जुनी नोंद तशीच राहील.')){S.tasks=S.tasks.filter(function(x){return x.id!==t.id});save();close();render()}}}));
+    sh.appendChild(b);
+    if(isNew&&!t.title)setTimeout(function(){ti.focus()},280);
   }
-  $('authBtn').onclick = function () {
-    var u = $('apiIn').value.trim(), k = $('keyIn').value.trim();
-    if (!/^https:\/\/script\.google\.com\/macros\/s\/[A-Za-z0-9_-]+\/exec$/.test(u)) { $('authErr').hidden = false; $('authErr').textContent = 'URL https://script.google.com/macros/s/…/exec अशी हवी.'; return; }
-    if (k.length < 20) { $('authErr').hidden = false; $('authErr').textContent = 'पासकोड email मधून पूर्ण copy करा.'; return; }
-    LS.set('lifeos-api', u); LS.set('lifeos-key', k); $('authErr').hidden = true;
-    load(false);
-  };
-  $('retryBtn').onclick = function () { load(false); };
-  document.addEventListener('visibilitychange', function () {
-    if (!document.hidden && S.ready && Date.now() - S.loadedAt > 60000 && !$('sheet').classList.contains('on')) load(true);
+  function daySel(val,cb){
+    var s=h('select',{'aria-label':'तारीख'});
+    for(var d=1;d<=31;d++){var o=h('option',{value:d,text:md(d)});if(d===val)o.selected=true;s.appendChild(o)}
+    s.onchange=function(){cb(+s.value)};return s;
+  }
+  function commit(){
+    t.title=t.title.trim();
+    if(!t.title){sh.querySelector('input').focus();sh.classList.remove('shake');void sh.offsetWidth;sh.classList.add('shake');return}
+    if(t.f==='weekly'&&!t.wds.length){toast('किमान एक वार निवडा');return}
+    if(!isNew)S.tasks=S.tasks.map(function(x){return x.id===t.id?t:x});else S.tasks.push(t);
+    if(t.f!=='once')seg=t.f;else if(tab==='plan')seg='once';
+    save();close();render();
+  }
+  draw();
+}
+
+/* ---------- init ---------- */
+(function(){
+  var nav=document.getElementById('nav');
+  [['today','आज',ICON.today],['plan','सर्व कामे',ICON.plan],['log','नोंद',ICON.log]].forEach(function(x){
+    nav.appendChild(h('button',{'data-tab':x[0],html:x[2]+'<span>'+x[1]+'</span>',onclick:function(){tab=x[0];window.scrollTo(0,0);render()}}));
   });
-
-  // ---------- tabs ----------
-  var titles = { today: 'नमस्कार', spend: 'खर्च', remind: 'आठवणी' };
-  function tab(n) {
-    S.tab = n;
-    ['today', 'spend', 'remind'].forEach(function (k) { $('s-' + k).classList.toggle('on', k === n); });
-    document.querySelectorAll('nav.tabs button').forEach(function (b) { b.classList.toggle('on', b.dataset.tab === n); });
-    $('hdTitle').textContent = titles[n];
-    window.scrollTo(0, 0);
-    render();
-  }
-  document.querySelectorAll('[data-tab]').forEach(function (b) { b.onclick = function () { if (S.ready) tab(b.dataset.tab); }; });
-
-  // ---------- sheet ----------
-  var amt = '', rep = '', mode = 'spend';
-  function chips() {
-    $('catChips').innerHTML = S.cats.map(function (c) { return '<button class="chip' + (c === S.catSel ? ' on' : '') + '" data-cat="' + esc(c) + '">' + (CAT_ICON[c] || '') + ' ' + esc(c) + '</button>'; }).join('');
-    $('payChips').innerHTML = S.pays.map(function (p) { return '<button class="chip' + (p === S.paySel ? ' on' : '') + '" data-pay="' + esc(p) + '">' + esc(p) + '</button>'; }).join('');
-    $('repChips').innerHTML = [['', 'एकदाच']].concat(S.reps.map(function (r) { return [r, r]; })).map(function (r) {
-      return '<button class="chip' + (r[0] === rep ? ' on' : '') + '" data-rep="' + esc(r[0]) + '">' + esc(r[1]) + '</button>';
-    }).join('');
-    $('amtShow').textContent = amt ? Number(amt).toLocaleString('en-IN') : '0';
-  }
-  $('pad').innerHTML = ['1', '2', '3', '4', '5', '6', '7', '8', '9', '00', '0', '⌫'].map(function (k) { return '<button data-k="' + k + '">' + k + '</button>'; }).join('');
-  function setMode(m) {
-    mode = m;
-    $('m-spend').hidden = m !== 'spend';
-    $('m-remind').hidden = m !== 'remind';
-    $('m-budget').hidden = m !== 'budget';
-    $('seg').hidden = m === 'budget';
-    document.querySelectorAll('#seg button').forEach(function (b) { b.classList.toggle('on', b.dataset.mode === m); });
-  }
-  function openSheet(m) {
-    if (!S.ready) return;
-    setMode(m || (S.tab === 'remind' ? 'remind' : 'spend'));
-    amt = ''; rep = ''; $('rIn').value = ''; $('noteIn').value = ''; $('bIn').value = S.budget || '';
-    chips();
-    $('scrim').classList.add('on'); $('sheet').classList.add('on');
-  }
-  function closeSheet() { $('scrim').classList.remove('on'); $('sheet').classList.remove('on'); }
-  $('fab').onclick = function () { openSheet(); };
-  document.addEventListener('click', function (e) {
-    var o = e.target.closest('[data-open]');
-    if (o) openSheet(o.dataset.open);
-    if (e.target.closest('[data-budget]')) openSheet('budget');
-  });
-  $('scrim').onclick = closeSheet;
-  document.addEventListener('keydown', function (e) { if (e.key === 'Escape') closeSheet(); });
-  document.querySelectorAll('#seg button').forEach(function (b) { b.onclick = function () { setMode(b.dataset.mode); }; });
-  $('sheet').addEventListener('click', function (e) {
-    var t = e.target.closest('button'); if (!t) return;
-    if (t.dataset.cat) { S.catSel = t.dataset.cat; chips(); }
-    else if (t.dataset.pay) { S.paySel = t.dataset.pay; chips(); }
-    else if (t.dataset.rep !== undefined) { rep = t.dataset.rep; chips(); }
-    else if (t.dataset.k) {
-      var k = t.dataset.k;
-      if (k === '⌫') amt = amt.slice(0, -1);
-      else if ((amt + k).length <= 7) amt = (amt + k).replace(/^0+/, '');
-      chips();
-    }
-  });
-
-  // ---------- खर्च नोंदवणे ----------
-  var busyExp = false;
-  $('saveExp').onclick = function () {
-    if (busyExp) return;
-    var a = Number(amt);
-    if (!a) { toast('रक्कम टाका'); return; }
-    busyExp = true;
-    var temp = { id: 'tmp' + (++tmpN), date: S.today, amt: a, cat: S.catSel, pay: S.paySel, note: $('noteIn').value.trim(), pending: true };
-    S.exp.push(temp); closeSheet(); render();
-    call('addExpense', [{ requestId: rid(), date: S.today, amt: a, cat: temp.cat, pay: temp.pay, note: temp.note }]).then(function (rec) {
-      var i = S.exp.indexOf(temp); if (i >= 0) S.exp[i] = rec;
-      render();
-      toast(inr(a) + ' नोंदवले', function () { removeExpense(rec, true); });
-    }).catch(function (err) {
-      S.exp = S.exp.filter(function (x) { return x !== temp; }); render();
-      toast('सेव्ह झाले नाही: ' + err.message);
-    }).then(function () { busyExp = false; });
-  };
-  function removeExpense(rec, quiet) {
-    S.exp = S.exp.filter(function (x) { return x.id !== rec.id; }); render();
-    call('deleteExpense', [rec.id]).then(function () {
-      if (!quiet) toast('नोंद हटवली', function () {
-        call('restoreExpense', [rec.id]).then(function (r) { S.exp.push(r); render(); }).catch(function (e) { toast(e.message); });
-      });
-      else toast('नोंद काढली');
-    }).catch(function (e) { S.exp.push(rec); render(); toast(e.message); });
-  }
-
-  // ---------- आठवण ----------
-  function parse(text) {
-    var d = S.today, time = '', t = text;
-    if (/उद्या|tomorrow/i.test(t)) { d = addDays(S.today, 1); t = t.replace(/उद्या|tomorrow/ig, ''); }
-    else if (/आज|today/i.test(t)) { t = t.replace(/आज|today/ig, ''); }
-    var m = t.match(/(\d{1,2})\s*(वाजता|pm|am)/i);
-    if (m) {
-      var h = Number(m[1]);
-      if (/pm/i.test(m[2]) && h < 12) h += 12;
-      else if (m[2] === 'वाजता' && h < 7) h += 12;
-      if (h < 24) { time = (h < 10 ? '0' : '') + h + ':00'; t = t.replace(m[0], ''); }
-    }
-    return { title: t.replace(/\s+/g, ' ').trim(), date: d, time: time };
-  }
-  var busyRem = false;
-  function addRem(text, repv) {
-    var p = parse(text);
-    if (!p.title) { toast('काय आठवण ठेवायची ते लिहा'); return false; }
-    if (busyRem) return false;
-    busyRem = true;
-    var temp = { id: 'tmp' + (++tmpN), title: p.title, date: p.date, time: p.time, rep: repv || '', done: false, pending: true };
-    S.rem.push(temp); render();
-    call('addReminder', [{ requestId: rid(), title: p.title, date: p.date, time: p.time, rep: repv || '' }]).then(function (rec) {
-      var i = S.rem.indexOf(temp); if (i >= 0) S.rem[i] = rec; render();
-      toast('आठवण जोडली', function () {
-        S.rem = S.rem.filter(function (x) { return x.id !== rec.id; }); render();
-        call('deleteReminder', [rec.id]).catch(function (e) { S.rem.push(rec); render(); toast(e.message); });
-      });
-    }).catch(function (err) {
-      S.rem = S.rem.filter(function (x) { return x !== temp; }); render();
-      toast('सेव्ह झाले नाही: ' + err.message);
-    }).then(function () { busyRem = false; });
-    return true;
-  }
-  $('saveRem').onclick = function () { if (addRem($('rIn').value, rep)) closeSheet(); };
-  $('qForm').onsubmit = function (e) { e.preventDefault(); if (addRem($('qIn').value, '')) $('qIn').value = ''; };
-
-  function replaceRem(rec) {
-    var found = false;
-    S.rem = S.rem.map(function (r) { if (r.id === rec.id) { found = true; return rec; } return r; });
-    if (!found) S.rem.push(rec);
-  }
-  function toggleRem(id) {
-    var r = S.rem.filter(function (x) { return x.id === id; })[0];
-    if (!r || r.pending) return;
-    if (!r.rep) { r.done = !r.done; render(); }
-    r.pending = true; render();
-    call('toggleReminder', [id]).then(function (res) {
-      res.reminder.pending = false; replaceRem(res.reminder); render();
-      var label = res.reminder.done ? 'पूर्ण' : (res.prev.done ? 'पुन्हा चालू केली' : 'पुढच्या तारखेला: ' + dmy(res.reminder.date));
-      toast(label, function () {
-        call('undoReminder', [id, res.prev.date, res.prev.done]).then(function (rec) { replaceRem(rec); render(); }).catch(function (e) { toast(e.message); });
-      });
-    }).catch(function (e) {
-      load(true).then(function () { toast(e.message); });
-    });
-  }
-
-  document.addEventListener('click', function (e) {
-    var c = e.target.closest('[data-chk]');
-    if (c) toggleRem(c.dataset.chk);
-    var d = e.target.closest('[data-del]');
-    if (d) { var x = S.exp.filter(function (y) { return y.id === d.dataset.del; })[0]; if (x) removeExpense(x, false); }
-    var dr = e.target.closest('[data-delrem]');
-    if (dr) {
-      var r = S.rem.filter(function (y) { return y.id === dr.dataset.delrem; })[0];
-      if (!r) return;
-      S.rem = S.rem.filter(function (y) { return y !== r; }); render();
-      call('deleteReminder', [r.id]).then(function () {
-        toast('आठवण हटवली', function () {
-          call('restoreReminder', [r.id]).then(function (rec) { S.rem.push(rec); render(); }).catch(function (er) { toast(er.message); });
-        });
-      }).catch(function (er) { S.rem.push(r); render(); toast(er.message); });
-    }
-  });
-
-  // ---------- बजेट ----------
-  $('saveBudget').onclick = function () {
-    var v = $('bIn').value;
-    if (v === '' || Number(v) < 0) { toast('बजेट आकड्यात टाका'); return; }
-    var btn = $('saveBudget'); btn.disabled = true;
-    call('setBudget', [Number(v)]).then(function (b) {
-      S.budget = b; closeSheet(); render(); toast('बजेट सेव्ह झाले');
-    }).catch(function (e) { toast(e.message); }).then(function () { btn.disabled = false; });
-  };
-
-  // ---------- theme ----------
-  $('themeBtn').onclick = function () {
-    var r = document.documentElement;
-    var dark = r.dataset.theme ? r.dataset.theme === 'dark' : matchMedia('(prefers-color-scheme:dark)').matches;
-    r.dataset.theme = dark ? 'light' : 'dark';
-    try { localStorage.setItem('lifeos-theme', r.dataset.theme); } catch (e) {}
-  };
-  try { var th = localStorage.getItem('lifeos-theme'); if (th) document.documentElement.dataset.theme = th; } catch (e) {}
-
-  // ---------- लोगो अॅनिमेशन ----------
-  (function () {
-    var lg = $('logo');
-    lg.onclick = function () { lg.classList.remove('play'); void lg.getBoundingClientRect(); lg.classList.add('play'); };
-    setTimeout(function () { var sp = $('splash'); if (sp && sp.parentNode) sp.parentNode.removeChild(sp); }, 1700);
-  })();
-
-  load(false);
+  document.querySelectorAll('.add').forEach(function(b){b.innerHTML=ICON.plus;b.onclick=function(){openSheet(null,b.dataset.add)}});
+  document.getElementById('q').oninput=function(){query=this.value;renderLog()};
+  document.addEventListener('visibilitychange',function(){if(!document.hidden)render()});
+  if(navigator.storage&&navigator.storage.persist)navigator.storage.persist().catch(function(){});
+  render();
+  if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(function(){});
 })();
-
-
-if ('serviceWorker' in navigator) { window.addEventListener('load', function () { navigator.serviceWorker.register('sw.js').catch(function () {}); }); }
+})();
 </script>
 </body>
 </html>

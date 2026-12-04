@@ -1,13 +1,13 @@
 {
  "name": "LifeOS",
  "short_name": "LifeOS",
- "description": "रोजचा खर्च आणि आठवणी",
+ "description": "रोजची, आठवड्याची, महिन्याची व वर्षाची कामे",
  "start_url": "./",
  "scope": "./",
  "display": "standalone",
  "orientation": "portrait",
- "background_color": "#F3F6F4",
- "theme_color": "#0F5132",
+ "background_color": "#F2F2F7",
+ "theme_color": "#F2F2F7",
  "lang": "mr",
  "icons": [
   {"src": "icon-192.png", "sizes": "192x192", "type": "image/png"},
